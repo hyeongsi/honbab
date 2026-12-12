@@ -1,0 +1,7 @@
+# Spring Initializr가 생성한 참고 파일
+/HELP.md
+
+# DB 접속 정보가 있는 설정은 제외하고 공유용 예제는 허용한다.
+/src/main/resources/config/database*.properties
+!/src/main/resources/config/database*.example.properties
+!/src/main/resources/config/database*.sample.properties

@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: johbab
+
+  config:
+    import: "classpath:config/database-dev.properties"
+
+  datasource:
+    url: ${spring.datasource.url}
+    username: ${spring.datasource.username}
+    password: ${spring.datasource.password}
+    driver-class-name: ${spring.datasource.driver}
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: warn
+    org.hibernate.orm.jdbc.bind: off

@@ -1,0 +1,32 @@
+# 환경변수·개인 키: 공유용 예제는 허용한다.
+.env
+.env.*
+!.env.example
+!.env.sample
+*.key
+*.pem
+
+# 빌드·의존성·테스트 산출물
+.gradle/
+build/
+out/
+node_modules/
+dist/
+coverage/
+.expo/
+*.log
+
+# 개인 IDE 설정
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+
+# 저장소 최상위의 로컬 데이터·임시 작업
+/data/
+/tmp/
+
+# 운영체제 임시 파일
+Thumbs.db
+.DS_Store
