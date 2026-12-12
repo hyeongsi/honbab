@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+
+git stripspace --strip-comments < "$1" | awk '
+{
+    sub(/\r$/, "")
+    if (NR == 1 && $0 !~ /^(feat|fix|refactor|test|docs|style|build|ci|chore)(\([a-z][a-z0-9-]*\))?: [^[:space:]].*$/) bad = 1
+    if (NR == 2 && $0 != "") bad = 1
+    if ($0 ~ /^Refs:/) {
+        if ($0 !~ /^Refs: #[0-9]+$/ || refs) bad = 1
+        refs = NR
+        if (previous != "") bad = 1
+    }
+    if ($0 != "") last = NR
+    previous = $0
+}
+END {
+    if (NR == 0 || bad || (refs && refs != last)) {
+        print "커밋 형식 오류: type(scope): 변경 내용 / 본문·Refs 앞 빈 줄 / 마지막 Refs: #123" > "/dev/stderr"
+        print "변경 내용과 본문은 한국어 우선. 상세: docs/COMMIT_CONVENTION.md" > "/dev/stderr"
+        exit 1
+    }
+}'

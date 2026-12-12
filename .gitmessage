@@ -1,0 +1,11 @@
+<type>(<scope>): <변경 내용>
+
+# 필요한 경우 변경 이유와 주요 내용을 한국어로 작성한다.
+# 기술명·식별자·명령어는 원문을 유지할 수 있다.
+# 관련 이슈가 있을 때만 마지막에 다음 줄을 작성한다.
+# Refs: #123
+#
+# type: feat | fix | refactor | test | docs | style | build | ci | chore
+# scope: 기능명 또는 backend | frontend | infra | repo (생략 가능)
+# 예: feat(recruitment): 모집글 참여 신청 기능 추가
+# 상세 규칙: docs/COMMIT_CONVENTION.md
