@@ -1,33 +1,19 @@
-import { useState } from 'react';
-import { useRouter } from 'expo-router';
 import { RotateCw, SlidersHorizontal } from 'lucide-react-native';
-import { Alert, Image, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { AppText, BottomNavigation, Button, ScreenHeader, type NavigationRoute } from '../../../common/components';
+import { AppText, Button, ScreenHeader } from '../../../common/components';
 import { ProfileCard, ProposalSummary } from '../../../common/components/patterns';
 import { component, primitive, semantic } from '../../../common/theme/tokens';
+import { AppScreen } from '../../../common/components/AppScreen';
+import { usePreviewNotice } from '../../../common/components/usePreviewNotice';
 
 // 원본 이미지에서 사진 영역만 사용한 검수용 가상 데이터입니다.
 const referenceImage = require('../../../../assets/matching-reference.png');
 
 export default function MatchingScreen() {
-  const router = useRouter();
-  const [message, setMessage] = useState('');
-  const unavailable = () => {
-    if (Platform.OS === 'web') setMessage('아직 연결되지 않은 기능입니다.');
-    else Alert.alert('준비 중', '아직 연결되지 않은 기능입니다.');
-  };
-  const navigate = (route: NavigationRoute) => {
-    if (route === 'home') router.replace('/');
-    else if (route === 'recruitment') router.replace('/recruitment');
-    else if (route === 'chat') router.replace('/chat');
-    else if (route === 'my') router.replace('/my');
-    else if (route !== 'matching') unavailable();
-  };
+  const { message, setMessage, unavailable } = usePreviewNotice();
 
-  return <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-    <View style={styles.container}>
+  return <AppScreen activeRoute="matching" notice={message} onDismissNotice={() => setMessage('')}>
       <ScreenHeader title="식사 메이트 매칭" subtitle={'우리 동네에서\n함께 식사할 이웃을 만나보세요.'} action={<Pressable accessibilityRole="button" accessibilityLabel="매칭 설정" onPress={unavailable} style={styles.iconButton}><SlidersHorizontal size={component.icon.large} color={semantic.color.text}/></Pressable>}/>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <View style={styles.profileArea}>
@@ -39,16 +25,12 @@ export default function MatchingScreen() {
           <Pressable accessibilityRole="button" onPress={unavailable} style={styles.other}><RotateCw size={component.icon.medium} color={semantic.color.text}/><AppText>다른 분 보기</AppText></Pressable>
         </View>
         <AppText variant="caption" style={styles.note}>화면 확인을 위한 가상 프로필과 제안입니다.</AppText>
-        {!!message && <AppText accessibilityLiveRegion="polite" variant="caption" style={styles.note}>{message}</AppText>}
-      </ScrollView>
-      <BottomNavigation activeRoute="matching" onNavigate={navigate}/>
-    </View>
-  </SafeAreaView>;
+        
+      </ScrollView></AppScreen>;
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: semantic.color.background },
-  container: { flex: 1, width: '100%', maxWidth: semantic.layout.contentMaxWidth, alignSelf: 'center', backgroundColor: semantic.color.background },
+
   iconButton: { width: semantic.layout.touchTargetMin, height: semantic.layout.touchTargetMin, alignItems: 'center', justifyContent: 'center' },
   scroll: { flex: 1 },
   content: { paddingHorizontal: primitive.space.x3, paddingTop: primitive.space.x6, paddingBottom: primitive.space.x6, gap: primitive.space.x6 },
@@ -63,6 +45,9 @@ const styles = StyleSheet.create({
   other: { minHeight: semantic.layout.touchTargetMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: primitive.space.x2 },
   note: { color: semantic.color.textSecondary },
 });
+
+
+
 
 
 

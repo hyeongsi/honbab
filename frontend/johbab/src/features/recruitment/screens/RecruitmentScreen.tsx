@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { useRouter } from 'expo-router';
 import { Plus } from 'lucide-react-native';
-import { Alert, Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 
-import { AppText, BottomNavigation, Button, ScreenHeader, Tab, Tabs, type NavigationRoute } from '../../../common/components';
+import { AppText, Button, ScreenHeader, Tab, Tabs } from '../../../common/components';
 import { MealCard } from '../../../common/components/patterns';
 import { component, primitive, semantic } from '../../../common/theme/tokens';
+import { AppScreen } from '../../../common/components/AppScreen';
+import { usePreviewNotice } from '../../../common/components/usePreviewNotice';
 
 // 원본의 음식 부분을 이용한 검수용 샘플입니다. 실제 이미지 데이터와 무관합니다.
 const referenceImage = require('../../../../assets/recruitment-reference.png');
@@ -19,24 +19,11 @@ const tabLabels = ['내 모집글', '신청 관리', '승인 대기'] as const;
 type TabLabel = typeof tabLabels[number];
 
 export default function RecruitmentScreen() {
-  const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabLabel>('내 모집글');
-  const [message, setMessage] = useState('');
-  const unavailable = () => {
-    if (Platform.OS === 'web') setMessage('아직 연결되지 않은 기능입니다.');
-    else Alert.alert('준비 중', '아직 연결되지 않은 기능입니다.');
-  };
-  const navigate = (route: NavigationRoute) => {
-    if (route === 'home') router.replace('/');
-    else if (route === 'matching') router.replace('/matching');
-    else if (route === 'chat') router.replace('/chat');
-    else if (route === 'my') router.replace('/my');
-    else if (route !== 'recruitment') unavailable();
-  };
+  const { message, setMessage, unavailable } = usePreviewNotice();
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <View style={styles.container}>
+    <AppScreen activeRoute="recruitment" notice={message} onDismissNotice={() => setMessage('')}>
         <ScreenHeader title="식사 모집 관리" subtitle={'함께할 식사 자리를 모집하고,\n신청자를 관리할 수 있어요.'} />
         <View style={styles.tabs}>
           <Tabs>{tabLabels.map((label) => <Tab key={label} label={label} badge={label === '승인 대기' ? '1' : undefined} selected={activeTab === label} onPress={() => { setActiveTab(label); setMessage(''); }} />)}</Tabs>
@@ -49,17 +36,13 @@ export default function RecruitmentScreen() {
             )}</View>
             <AppText variant="caption" style={styles.note}>화면 확인을 위한 가상 데이터입니다.</AppText>
           </> : <AppText style={styles.note}>{activeTab} 화면은 아직 연결되지 않았습니다.</AppText>}
-          {!!message && <AppText accessibilityLiveRegion="polite" variant="caption" style={styles.note}>{message}</AppText>}
-        </ScrollView>
-        <BottomNavigation activeRoute="recruitment" onNavigate={navigate}/>
-      </View>
-    </SafeAreaView>
+          
+        </ScrollView></AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: semantic.color.background },
-  container: { flex: 1, width: '100%', maxWidth: semantic.layout.contentMaxWidth, alignSelf: 'center', backgroundColor: semantic.color.background },
+
   tabs: { paddingHorizontal: primitive.space.x3, borderBottomWidth: primitive.borderWidth.thin, borderBottomColor: semantic.color.borderDecorative },
   scroll: { flex: 1 },
   content: { paddingHorizontal: primitive.space.x3, paddingVertical: primitive.space.x6, gap: primitive.space.x6 },
@@ -67,6 +50,9 @@ const styles = StyleSheet.create({
   referenceImage: { position: 'absolute', width: 345, height: 844, left: -19 },
   note: { color: semantic.color.textSecondary },
 });
+
+
+
 
 
 

@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { useRouter } from 'expo-router';
-import { Alert, Image, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 
-import { AppText, BottomNavigation, Chip, ScreenHeader, type NavigationRoute } from '../../../common/components';
+import { AppText, Chip, ScreenHeader } from '../../../common/components';
 import { ChatListItem } from '../../../common/components/patterns';
 import { primitive, semantic } from '../../../common/theme/tokens';
+import { AppScreen } from '../../../common/components/AppScreen';
+import { usePreviewNotice } from '../../../common/components/usePreviewNotice';
 
 // 인물 이미지는 원본 참조 이미지에서 보여주는 검수용 예시입니다.
 const referenceImage = require('../../../../assets/chat-reference.png');
@@ -19,24 +19,11 @@ const sampleChats = [
 ];
 
 export default function ChatScreen() {
-  const router = useRouter();
   const [filter, setFilter] = useState<Filter>('전체');
-  const [message, setMessage] = useState('');
+  const { message, setMessage, unavailable } = usePreviewNotice();
   const chats = filter === '전체' ? sampleChats : sampleChats.filter((chat) => chat.category === filter);
-  const unavailable = () => {
-    if (Platform.OS === 'web') setMessage('대화방은 아직 연결되지 않았습니다.');
-    else Alert.alert('준비 중', '대화방은 아직 연결되지 않았습니다.');
-  };
-  const navigate = (route: NavigationRoute) => {
-    if (route === 'home') router.replace('/');
-    else if (route === 'matching') router.replace('/matching');
-    else if (route === 'recruitment') router.replace('/recruitment');
-    else if (route === 'my') router.replace('/my');
-    else if (route !== 'chat') unavailable();
-  };
 
-  return <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-    <View style={styles.container}>
+  return <AppScreen activeRoute="chat" notice={message} onDismissNotice={() => setMessage('')}>
       <ScreenHeader title="채팅" subtitle={'확정된 식사 일정에 대해\n메이트들과 대화해요.'}/>
       <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
@@ -44,20 +31,20 @@ export default function ChatScreen() {
         </ScrollView>
         <View>{chats.map((chat) => <ChatListItem key={chat.id} title={chat.title} preview={chat.preview} time={chat.time} avatars={[null, null, null]} avatarContent={<Image source={referenceImage} accessible={false} style={[styles.referenceImage, { top: -chat.offset }]}/>} onPress={unavailable}/>)}</View>
         <AppText variant="caption" style={styles.note}>화면 확인을 위한 가상 대화와 필터 예시입니다.</AppText>
-        {!!message && <AppText accessibilityLiveRegion="polite" variant="caption" style={styles.note}>{message}</AppText>}
-      </ScrollView>
-      <BottomNavigation activeRoute="chat" onNavigate={navigate}/>
-    </View>
-  </SafeAreaView>;
+        
+      </ScrollView></AppScreen>;
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: semantic.color.background },
-  container: { flex: 1, width: '100%', maxWidth: semantic.layout.contentMaxWidth, alignSelf: 'center', backgroundColor: semantic.color.background },
+
   scroll: { flex: 1 },
   content: { paddingHorizontal: primitive.space.x4, paddingTop: primitive.space.x4, paddingBottom: primitive.space.x6, gap: primitive.space.x6 },
   filters: { gap: primitive.space.x2 },
   referenceImage: { position: 'absolute', width: 345, height: 844, left: -15 },
   note: { color: semantic.color.textSecondary },
 });
+
+
+
+
 

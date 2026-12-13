@@ -164,7 +164,7 @@ export function BottomNavigation({ activeRoute, onNavigate, renderIcon }: {
     const selected = route === activeRoute;
     const color = selected ? semantic.color.textLink : semantic.color.text;
     const Icon = navigationIcons[route];
-    return <Pressable key={route} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected }}
+    return <Pressable key={route} accessibilityRole="tab" accessibilityLabel={label} aria-selected={selected} accessibilityState={{ selected }}
       onPress={() => onNavigate(route)} style={styles.navigationItem}>
       <View aria-hidden>{renderIcon ? renderIcon(route, color, component.bottomNavigation.iconSize) : <Icon color={color} size={component.bottomNavigation.iconSize} strokeWidth={2} />}</View>
       <Text style={[styles.navigationLabel, { color }]}>{label}</Text>
@@ -220,6 +220,7 @@ const styles = StyleSheet.create({
   navigationItem: { flex: 1, minHeight: semantic.layout.touchTargetMin, alignItems: 'center', justifyContent: 'center', gap: primitive.space.x1 },
   navigationLabel: { fontSize: primitive.fontSize.xs, lineHeight: primitive.lineHeight.xs },
 });
+
 
 
 

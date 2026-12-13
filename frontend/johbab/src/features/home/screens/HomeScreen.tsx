@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { useRouter } from 'expo-router';
 import { Bell } from 'lucide-react-native';
-import { Alert, Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { AppText, BottomNavigation, Chip, ScreenHeader, type NavigationRoute } from '../../../common/components';
+import { AppText, Chip, ScreenHeader } from '../../../common/components';
 import { MealCard, RegionSelector, SectionHeading } from '../../../common/components/patterns';
 import { component, primitive, semantic } from '../../../common/theme/tokens';
+import { AppScreen } from '../../../common/components/AppScreen';
+import { usePreviewNotice } from '../../../common/components/usePreviewNotice';
 
 // 원본 이미지에서 음식 영역만 보여주는 개발 검수용 샘플입니다.
 const referenceImage = require('../../../../assets/home-reference.png');
@@ -19,51 +19,35 @@ const sampleMeals = [
   { id: '3', title: '가볍게 분식 같이 먹어요!', time: '내일 18:00 ~ 19:00', location: '한솔동 일대', food: '분식', participantCount: 3, capacity: 4 },
 ];
 
-function showUnavailable() {
-  Alert.alert('준비 중', '이 기능은 아직 연결되지 않았습니다.');
-}
-
 export default function HomeScreen() {
-  const router = useRouter();
+  const { message, setMessage, unavailable } = usePreviewNotice();
   const [filter, setFilter] = useState<string>('전체');
   const meals = filter === '전체' ? sampleMeals : sampleMeals.filter((meal) => meal.food === filter);
-  const navigate = (route: NavigationRoute) => {
-    if (route === 'recruitment') router.replace('/recruitment');
-    else if (route === 'matching') router.replace('/matching');
-    else if (route === 'chat') router.replace('/chat');
-    else if (route === 'my') router.replace('/my');
-    else if (route !== 'home') showUnavailable();
-  };
 
   return (
-    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-      <View style={styles.container}>
+    <AppScreen activeRoute="home" notice={message} onDismissNotice={() => setMessage('')}>
         <ScreenHeader title="우리 동네 식사 메이트" subtitle="가까운 이웃과, 더 맛있는 식사를!" action={
-          <Pressable accessibilityRole="button" accessibilityLabel="알림" onPress={showUnavailable} style={styles.iconButton}>
+          <Pressable accessibilityRole="button" accessibilityLabel="알림" onPress={unavailable} style={styles.iconButton}>
             <Bell size={component.icon.large} color={semantic.color.text} strokeWidth={2} /><View style={styles.notificationDot} />
           </Pressable>
         } />
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-          <RegionSelector label="한솔동" onPress={showUnavailable} />
+          <RegionSelector label="한솔동" onPress={unavailable} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
             {filters.map((item) => <Chip key={item} label={item} selected={filter === item} onPress={() => setFilter(item)} />)}
           </ScrollView>
-          <SectionHeading title="지금 모집 중인 식사" actionLabel="더보기" onAction={showUnavailable} />
+          <SectionHeading title="지금 모집 중인 식사" actionLabel="더보기" onAction={unavailable} />
           <View style={styles.cards}>
-            {meals.length ? meals.map((meal) => <MealCard key={meal.id} {...meal} imageContent={<Image source={referenceImage} accessible={false} style={[styles.referenceImage, { top: -referenceOffsets[meal.id] }]} />} onPress={showUnavailable} />) :
+            {meals.length ? meals.map((meal) => <MealCard key={meal.id} {...meal} imageContent={<Image source={referenceImage} accessible={false} style={[styles.referenceImage, { top: -referenceOffsets[meal.id] }]} />} onPress={unavailable} />) :
               <AppText style={styles.empty}>이 조건의 예시 식사가 없습니다.</AppText>}
           </View>
           <AppText variant="caption" style={styles.sample}>화면 확인을 위한 가상 데이터입니다.</AppText>
-        </ScrollView>
-        <BottomNavigation activeRoute="home" onNavigate={navigate} />
-      </View>
-    </SafeAreaView>
+        </ScrollView></AppScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: semantic.color.background },
-  container: { flex: 1, width: '100%', maxWidth: semantic.layout.contentMaxWidth, alignSelf: 'center', backgroundColor: semantic.color.background },
+
   iconButton: { width: semantic.layout.touchTargetMin, height: semantic.layout.touchTargetMin, alignItems: 'center', justifyContent: 'center' },
   notificationDot: { position: 'absolute', width: primitive.space.x3, height: primitive.space.x3, borderRadius: primitive.radius.pill, backgroundColor: semantic.color.primary, borderWidth: primitive.borderWidth.thin, borderColor: semantic.color.surface, top: primitive.space.x1, right: primitive.space.x1 },
   referenceImage: { position: 'absolute', width: 345, height: 844, left: -20 },
@@ -74,6 +58,9 @@ const styles = StyleSheet.create({
   empty: { color: semantic.color.textSecondary, paddingVertical: semantic.space.section },
   sample: { color: semantic.color.textSecondary },
 });
+
+
+
 
 
 
