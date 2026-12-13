@@ -1,4 +1,20 @@
 package sihyeong.johbab.common.exception;
 
-public class BizException {
+import lombok.Getter;
+import sihyeong.johbab.common.response.code.ErrorCode;
+
+@Getter
+public class BizException extends RuntimeException {
+
+    private final ErrorCode errorCode;
+
+    public BizException(ErrorCode errorCode) {
+        super(errorCode.getMessage());
+        this.errorCode = errorCode;
+    }
+
+    public BizException(ErrorCode errorCode, Throwable cause) {
+        super(errorCode.getMessage(), cause);
+        this.errorCode = errorCode;
+    }
 }
