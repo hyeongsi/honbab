@@ -1,6 +1,6 @@
 # 식사 동행 앱 프론트엔드
 
-> FE-README-001 · 버전 0.1.0 · Draft · 작성/수정 2026-12-12
+> FE-README-001 · 버전 0.2.0 · Draft · 작성 2026-12-12 / 수정 2026-12-13
 > 작성: Codex · 담당/검토: 프로젝트 오너 · 목적: 앱 실행과 코드 배치 안내
 
 Expo·React Native·TypeScript로 만드는 모바일 앱이다. 현재 Expo Router의 시작 경로와 홈 안내 화면만 구성되어 있으며, 모집·매칭 등 실제 서비스 기능과 서버 연동은 구현 전이다. 서비스 설계와 현재 진행 상황은 [프로젝트 README](../../README.md)를 확인한다.
@@ -16,6 +16,14 @@ npx expo start
 ```
 
 `npm ci`는 저장된 `package-lock.json` 기준으로 의존성을 설치한다. PC와 같은 네트워크에 연결된 휴대폰에서 Expo Go로 터미널의 QR 코드를 스캔하거나, 실행 중인 Android 에뮬레이터가 있다면 터미널에서 `a`를 누른다. 연결이 안 되면 `npx expo start --tunnel`을 시도한다. 기기·계정별 자세한 조건은 [Expo 실행 안내](https://docs.expo.dev/get-started/start-developing/)를 확인한다.
+
+### 디자인 시스템 쇼케이스
+
+개발 환경에서 `npx expo start --web`을 실행한 뒤 브라우저에서 `http://localhost:8081/design-system`을 연다. Expo가 다른 포트를 선택하면 터미널에 표시된 주소에 `/design-system`을 붙인다. 토큰 값과 공통 컴포넌트의 실제 렌더링·상호작용을 확인할 수 있다. 검색은 왼쪽의 카테고리와 키워드를 필터링한다. 라우트는 `__DEV__`에서만 콘텐츠를 표시하며 네이티브에서는 웹 전용 안내를 표시한다. 기존 개발용 `/component-review`도 유지한다.
+
+쇼케이스의 [카테고리·프리뷰](src/features/design-system/Showcase.web.tsx)는 공통 [토큰](src/common/theme/tokens.ts)과 [컴포넌트](src/common/components/index.tsx)를 직접 사용한다. 현재 미구현인 컴포넌트·패턴과 웹/기기 간 차이는 쇼케이스의 Audit에서 확인한다. 쇼케이스 자체의 문서 레이아웃은 제품 UI 토큰 기준을 변경하지 않는다.
+
+Patterns는 [원본 디자인](../../design/references/ui-2026-12-12/original.png)의 홈·모집·매칭·채팅·마이에서 반복되는 UI 조합을 375 기준의 검수 프레임으로 보여준다. 식사·프로필 사진은 별도 자산이 없어 자리 표시를 사용하며, 예시 버튼은 실제 서비스 동작에 연결되지 않는다. 재사용 패턴은 `src/common/components/patterns.tsx`에서 가져와 데이터와 콜백을 props로 전달한다. 구현 코드는 [PatternGallery.web.tsx](src/features/design-system/PatternGallery.web.tsx)에서 관리한다.
 
 ```powershell
 npx tsc --noEmit  # TypeScript 검사
@@ -61,3 +69,5 @@ frontend/johbab/
 ## 변경 이력
 
 - 0.1.0 (2026-12-12): 개발자용 실행 방법, 현재 Expo Router 구조와 코드 배치 기준 작성.
+
+- 0.2.0 (2026-12-13): 개발 전용 디자인 시스템 쇼케이스 실행 방법과 코드 경로 추가.
