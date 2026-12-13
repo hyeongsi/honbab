@@ -16,7 +16,7 @@ import sihyeong.johbab.common.domain.AuditableEntity;
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "`TB_RCT_CHANGE_PROPOSAL`", indexes = {@Index(name = "ix_rct_change_proposal_1", columnList = "`RECRUITMENT_ID`, `PROPOSAL_STATUS_CD`"), @Index(name = "ix_rct_change_proposal_2", columnList = "`PROPOSAL_STATUS_CD`, `RESPONSE_DEADLINE_DTM`"), @Index(name = "ix_rct_change_proposal_3", columnList = "`BASE_REVISION_ID`")})
-@Check(constraints = "(MEAL_END_DTM > MEAL_START_DTM)")
+@Check(name = "ck_proposal_meal_time", constraints = "MEAL_END_DTM > MEAL_START_DTM")
 public class ChangeProposal extends AuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

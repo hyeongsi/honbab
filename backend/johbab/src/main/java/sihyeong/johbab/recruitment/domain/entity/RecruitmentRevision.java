@@ -14,7 +14,8 @@ import sihyeong.johbab.common.domain.AuditableEntity;
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "`TB_RCT_REVISION`", uniqueConstraints = {@UniqueConstraint(name = "uk_rct_revision_1", columnNames = {"`RECRUITMENT_ID`", "`REVISION_NO`"})})
-@Check(constraints = "(REVISION_NO > 0) and (MEAL_END_DTM > MEAL_START_DTM)")
+@Check(name = "ck_revision_number", constraints = "REVISION_NO > 0")
+@Check(name = "ck_revision_meal_time", constraints = "MEAL_END_DTM > MEAL_START_DTM")
 public class RecruitmentRevision extends AuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

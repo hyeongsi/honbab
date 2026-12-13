@@ -85,6 +85,22 @@ class JpaMappingTest {
     }
 
     @Test
+    void createsSeparateNamedBusinessChecks() {
+        @SuppressWarnings("unchecked")
+        java.util.List<String> names = entityManager.createNativeQuery(
+                "SELECT CONSTRAINT_NAME FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS "
+                        + "WHERE CONSTRAINT_SCHEMA = 'PUBLIC' AND CONSTRAINT_TYPE = 'CHECK'")
+                .getResultList();
+        java.util.Set<String> normalized = names.stream()
+                .map(name -> name.toLowerCase(java.util.Locale.ROOT))
+                .collect(java.util.stream.Collectors.toSet());
+        assertTrue(normalized.containsAll(java.util.Set.of(
+                "ck_appointment_meal_time", "ck_appointment_source", "ck_appointment_member_time",
+                "ck_offer_distinct_members", "ck_offer_meal_time", "ck_recruitment_capacity",
+                "ck_revision_number", "ck_revision_meal_time", "ck_proposal_meal_time")));
+    }
+
+    @Test
     void mapsAllTwelveDesignedEntities() {
         assertEquals(12, entityManager.getMetamodel().getEntities().size());
     }

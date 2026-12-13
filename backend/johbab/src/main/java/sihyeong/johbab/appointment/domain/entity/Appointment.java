@@ -18,7 +18,8 @@ import sihyeong.johbab.recruitment.domain.entity.Recruitment;
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "`TB_APM_APPOINTMENT`")
-@Check(constraints = "(MEAL_END_DTM > MEAL_START_DTM) and ((RECRUITMENT_ID is null and OFFER_ID is not null) or (RECRUITMENT_ID is not null and OFFER_ID is null))")
+@Check(name = "ck_appointment_meal_time", constraints = "MEAL_END_DTM > MEAL_START_DTM")
+@Check(name = "ck_appointment_source", constraints = "(RECRUITMENT_ID is null and OFFER_ID is not null) or (RECRUITMENT_ID is not null and OFFER_ID is null)")
 public class Appointment extends AuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

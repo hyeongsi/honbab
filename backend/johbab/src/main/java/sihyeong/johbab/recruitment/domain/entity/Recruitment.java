@@ -17,7 +17,7 @@ import sihyeong.johbab.member.domain.entity.Member;
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "`TB_RCT_RECRUITMENT`", indexes = {@Index(name = "ix_rct_recruitment_1", columnList = "`AREA_ID`, `RECRUITMENT_STATUS_CD`, `RECRUITMENT_ID`"), @Index(name = "ix_rct_recruitment_2", columnList = "`AUTHOR_MEMBER_ID`, `RECRUITMENT_ID`")})
-@Check(constraints = "(PARTICIPANT_CAPACITY_CNT between 2 and 4)")
+@Check(name = "ck_recruitment_capacity", constraints = "PARTICIPANT_CAPACITY_CNT between 2 and 4")
 public class Recruitment extends AuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
