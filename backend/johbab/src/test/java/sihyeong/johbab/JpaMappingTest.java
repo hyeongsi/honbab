@@ -1,0 +1,87 @@
+package sihyeong.johbab;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import jakarta.persistence.EntityManager;
+import java.time.LocalDateTime;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.transaction.annotation.Transactional;
+import sihyeong.johbab.area.domain.Area;
+import sihyeong.johbab.appointment.domain.Appointment;
+import sihyeong.johbab.recruitment.domain.Recruitment;
+import sihyeong.johbab.member.domain.Member;
+import sihyeong.johbab.member.domain.MemberArea;
+
+@SpringBootTest(properties = {
+        "spring.config.import=optional:classpath:config/database-dev.properties",
+        "spring.datasource.url=jdbc:h2:mem:jpa_mapping;MODE=MySQL;DB_CLOSE_DELAY=-1",
+        "spring.datasource.username=sa",
+        "spring.datasource.password=",
+        "spring.datasource.driver-class-name=org.h2.Driver",
+        "spring.jpa.hibernate.ddl-auto=create-drop",
+        "spring.jpa.properties.hibernate.jdbc.time_zone=UTC"
+})
+@Transactional
+class JpaMappingTest {
+    @Autowired EntityManager entityManager;
+
+    @Test
+    void persistsAndLoadsRelationshipsAndAuditFields() {
+        Area area = Area.builder().createdById("system:area-import")
+                .externalAreaCode("1111000000").name("동네").build();
+        Member member = Member.builder().createdById("member:1").nickname("별명").build();
+        entityManager.persist(area);
+        entityManager.persist(member);
+        MemberArea membership = MemberArea.builder().createdById("member:1")
+                .member(member).area(area).primaryArea(true)
+                .areaVerifiedAt(LocalDateTime.of(2026, 12, 13, 0, 0)).build();
+        entityManager.persist(membership);
+        entityManager.flush();
+        Long id = membership.getId();
+        entityManager.clear();
+
+        MemberArea loaded = entityManager.find(MemberArea.class, id);
+        assertEquals("동네", loaded.getArea().getName());
+        assertEquals("별명", loaded.getMember().getNickname());
+        assertEquals("member:1", loaded.getCreatedById());
+        assertEquals(loaded.getCreatedById(), loaded.getUpdatedById());
+        assertEquals(loaded.getCreatedAt(), loaded.getUpdatedAt());
+    }
+
+
+    @Test
+    void appointmentCanReferenceOnlyRecruitment() {
+        Area area = Area.builder().createdById("system:import")
+                .externalAreaCode("1111000002").name("동네").build();
+        Member member = Member.builder().createdById("member:1").nickname("별명").build();
+        entityManager.persist(area);
+        entityManager.persist(member);
+        Recruitment recruitment = Recruitment.builder().createdById("member:1")
+                .author(member).area(area).title("점심").participantCapacity(2)
+                .status(Recruitment.Status.OPEN).build();
+        entityManager.persist(recruitment);
+        Appointment appointment = Appointment.builder().createdById("member:1")
+                .recruitment(recruitment).mealStart(LocalDateTime.of(2026, 12, 13, 12, 0))
+                .mealEnd(LocalDateTime.of(2026, 12, 13, 13, 0)).food("한식")
+                .status(Appointment.Status.CONFIRMED).build();
+        entityManager.persist(appointment);
+        entityManager.flush();
+        entityManager.clear();
+        Appointment loaded = entityManager.find(Appointment.class, appointment.getId());
+        assertNotNull(loaded.getRecruitment());
+        assertNull(loaded.getOffer());
+    }
+
+    @Test
+    void mapsAllTwelveDesignedEntities() {
+        assertEquals(12, entityManager.getMetamodel().getEntities().size());
+    }
+
+    @Test
+    void refusesToPersistWithoutAnActor() {
+        Area area = Area.builder().externalAreaCode("1111000001").name("동네").build();
+        assertThrows(IllegalArgumentException.class, () -> entityManager.persist(area));
+    }
+}

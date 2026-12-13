@@ -1,0 +1,61 @@
+package sihyeong.johbab.matching.domain;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.Check;
+import sihyeong.johbab.area.domain.Area;
+import sihyeong.johbab.common.domain.AuditableEntity;
+import sihyeong.johbab.member.domain.Member;
+
+@Getter
+@SuperBuilder
+@Entity
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "tb_mch_offer", indexes = {@Index(name = "ix_mch_offer_1", columnList = "`SENDER_MEMBER_ID`, `RECIPIENT_MEMBER_ID`, `OFFER_STATUS_CD`"), @Index(name = "ix_mch_offer_2", columnList = "`RECIPIENT_MEMBER_ID`, `OFFER_STATUS_CD`, `CREATED_AT_DTM`"), @Index(name = "ix_mch_offer_3", columnList = "`AREA_ID`"), @Index(name = "ix_mch_offer_4", columnList = "`OFFER_STATUS_CD`, `MEAL_START_DTM`")})
+@Check(constraints = "(SENDER_MEMBER_ID <> RECIPIENT_MEMBER_ID) and (MEAL_END_DTM > MEAL_START_DTM)")
+public class MealOffer extends AuditableEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "`OFFER_ID`", nullable = false, columnDefinition = "BIGINT UNSIGNED")
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "`SENDER_MEMBER_ID`", nullable = false, columnDefinition = "BIGINT UNSIGNED")
+    private Member sender;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "`RECIPIENT_MEMBER_ID`", nullable = false, columnDefinition = "BIGINT UNSIGNED")
+    private Member recipient;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "`AREA_ID`", nullable = false, columnDefinition = "BIGINT UNSIGNED")
+    private Area area;
+
+    @Column(name = "`MEAL_START_DTM`", nullable = false)
+    private LocalDateTime mealStart;
+
+    @Column(name = "`MEAL_END_DTM`", nullable = false)
+    private LocalDateTime mealEnd;
+
+    @Column(name = "`FOOD_NM`", nullable = false, length = 200)
+    private String food;
+
+    @Column(name = "`MEETING_PLACE_CN`", nullable = false, length = 500)
+    private String meetingPlace;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "`OFFER_STATUS_CD`", nullable = false, length = 20)
+    private Status status;
+
+    @Column(name = "`PROCESSED_AT_DTM`")
+    private LocalDateTime processedAt;
+
+    public enum Status { PENDING, ACCEPTED, REJECTED, CANCELLED, EXPIRED }
+}

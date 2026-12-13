@@ -1,0 +1,42 @@
+package sihyeong.johbab.recruitment.domain;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import sihyeong.johbab.appointment.domain.AppointmentMember;
+import sihyeong.johbab.common.domain.AuditableEntity;
+
+@Getter
+@SuperBuilder
+@Entity
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "tb_rct_change_response", uniqueConstraints = {@UniqueConstraint(name = "uk_rct_change_response_1", columnNames = {"`PROPOSAL_ID`", "`APPOINTMENT_MEMBER_ID`"})}, indexes = {@Index(name = "ix_rct_change_response_1", columnList = "`APPOINTMENT_MEMBER_ID`")})
+public class ChangeResponse extends AuditableEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "`RESPONSE_ID`", nullable = false, columnDefinition = "BIGINT UNSIGNED")
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "`PROPOSAL_ID`", nullable = false, columnDefinition = "BIGINT UNSIGNED")
+    private ChangeProposal proposal;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "`APPOINTMENT_MEMBER_ID`", nullable = false, columnDefinition = "BIGINT UNSIGNED")
+    private AppointmentMember appointmentMember;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "`RESPONSE_STATUS_CD`", nullable = false, length = 20)
+    private Status status;
+
+    @Column(name = "`PROCESSED_AT_DTM`")
+    private LocalDateTime processedAt;
+
+    public enum Status { PENDING, AGREED, REJECTED, EXPIRED }
+}

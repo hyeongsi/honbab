@@ -1,0 +1,52 @@
+package sihyeong.johbab.recruitment.domain;
+
+import jakarta.persistence.*;
+import java.time.LocalDateTime;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.Check;
+import sihyeong.johbab.common.domain.AuditableEntity;
+
+@Getter
+@SuperBuilder
+@Entity
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "tb_rct_change_proposal", indexes = {@Index(name = "ix_rct_change_proposal_1", columnList = "`RECRUITMENT_ID`, `PROPOSAL_STATUS_CD`"), @Index(name = "ix_rct_change_proposal_2", columnList = "`PROPOSAL_STATUS_CD`, `RESPONSE_DEADLINE_DTM`"), @Index(name = "ix_rct_change_proposal_3", columnList = "`BASE_REVISION_ID`")})
+@Check(constraints = "(MEAL_END_DTM > MEAL_START_DTM)")
+public class ChangeProposal extends AuditableEntity {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "`PROPOSAL_ID`", nullable = false, columnDefinition = "BIGINT UNSIGNED")
+    private Long id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "`RECRUITMENT_ID`", nullable = false, columnDefinition = "BIGINT UNSIGNED")
+    private Recruitment recruitment;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "`BASE_REVISION_ID`", nullable = false, columnDefinition = "BIGINT UNSIGNED")
+    private RecruitmentRevision baseRevision;
+
+    @Column(name = "`MEAL_START_DTM`", nullable = false)
+    private LocalDateTime mealStart;
+
+    @Column(name = "`MEAL_END_DTM`", nullable = false)
+    private LocalDateTime mealEnd;
+
+    @Column(name = "`FOOD_NM`", nullable = false, length = 200)
+    private String food;
+
+    @Column(name = "`RESPONSE_DEADLINE_DTM`", nullable = false)
+    private LocalDateTime responseDeadline;
+
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "`PROPOSAL_STATUS_CD`", nullable = false, length = 20)
+    private Status status;
+
+    public enum Status { PENDING, APPLIED, WITHDRAWN, ENDED }
+}
