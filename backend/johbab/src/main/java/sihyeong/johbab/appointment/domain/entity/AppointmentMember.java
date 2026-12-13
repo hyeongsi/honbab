@@ -14,7 +14,7 @@ import sihyeong.johbab.member.domain.entity.Member;
 @SuperBuilder
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "tb_apm_member", indexes = {@Index(name = "ix_apm_member_1", columnList = "`APPOINTMENT_ID`, `LEFT_AT_DTM`"), @Index(name = "ix_apm_member_2", columnList = "`MEMBER_ID`, `LEFT_AT_DTM`, `APPOINTMENT_ID`")})
+@Table(name = "`TB_APM_MEMBER`", indexes = {@Index(name = "ix_apm_member_1", columnList = "`APPOINTMENT_ID`, `LEFT_AT_DTM`"), @Index(name = "ix_apm_member_2", columnList = "`MEMBER_ID`, `LEFT_AT_DTM`, `APPOINTMENT_ID`")})
 @Check(constraints = "(LEFT_AT_DTM is null or LEFT_AT_DTM >= JOINED_AT_DTM)")
 public class AppointmentMember extends AuditableEntity {
     @Id

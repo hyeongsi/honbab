@@ -13,7 +13,7 @@ import sihyeong.johbab.member.domain.entity.Member;
 @SuperBuilder
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "tb_cht_message", indexes = {@Index(name = "ix_cht_message_1", columnList = "`APPOINTMENT_ID`, `CREATED_AT_DTM`, `MESSAGE_ID`"), @Index(name = "ix_cht_message_2", columnList = "`SENDER_MEMBER_ID`")})
+@Table(name = "`TB_CHT_MESSAGE`", indexes = {@Index(name = "ix_cht_message_1", columnList = "`APPOINTMENT_ID`, `CREATED_AT_DTM`, `MESSAGE_ID`"), @Index(name = "ix_cht_message_2", columnList = "`SENDER_MEMBER_ID`")})
 public class ChatMessage extends AuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

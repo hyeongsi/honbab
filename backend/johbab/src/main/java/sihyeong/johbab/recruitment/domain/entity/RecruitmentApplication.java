@@ -14,7 +14,7 @@ import sihyeong.johbab.member.domain.entity.Member;
 @SuperBuilder
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "tb_rct_application", indexes = {@Index(name = "ix_rct_application_1", columnList = "`RECRUITMENT_ID`, `APPLICATION_STATUS_CD`, `CREATED_AT_DTM`"), @Index(name = "ix_rct_application_2", columnList = "`APPLICANT_MEMBER_ID`, `APPLICATION_STATUS_CD`"), @Index(name = "ix_rct_application_3", columnList = "`CONFIRMED_REVISION_ID`")})
+@Table(name = "`TB_RCT_APPLICATION`", indexes = {@Index(name = "ix_rct_application_1", columnList = "`RECRUITMENT_ID`, `APPLICATION_STATUS_CD`, `CREATED_AT_DTM`"), @Index(name = "ix_rct_application_2", columnList = "`APPLICANT_MEMBER_ID`, `APPLICATION_STATUS_CD`"), @Index(name = "ix_rct_application_3", columnList = "`CONFIRMED_REVISION_ID`")})
 public class RecruitmentApplication extends AuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

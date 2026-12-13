@@ -15,7 +15,7 @@ import sihyeong.johbab.common.domain.AuditableEntity;
 @SuperBuilder
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "tb_rct_change_response", uniqueConstraints = {@UniqueConstraint(name = "uk_rct_change_response_1", columnNames = {"`PROPOSAL_ID`", "`APPOINTMENT_MEMBER_ID`"})}, indexes = {@Index(name = "ix_rct_change_response_1", columnList = "`APPOINTMENT_MEMBER_ID`")})
+@Table(name = "`TB_RCT_CHANGE_RESPONSE`", uniqueConstraints = {@UniqueConstraint(name = "uk_rct_change_response_1", columnNames = {"`PROPOSAL_ID`", "`APPOINTMENT_MEMBER_ID`"})}, indexes = {@Index(name = "ix_rct_change_response_1", columnList = "`APPOINTMENT_MEMBER_ID`")})
 public class ChangeResponse extends AuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

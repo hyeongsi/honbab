@@ -12,7 +12,7 @@ import sihyeong.johbab.common.domain.AuditableEntity;
 @SuperBuilder
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "tb_mbr_member", indexes = {@Index(name = "ix_mbr_member_1", columnList = "`DISCOVERY_ENABLED_YN`, `MEMBER_ID`")})
+@Table(name = "`TB_MBR_MEMBER`", indexes = {@Index(name = "ix_mbr_member_1", columnList = "`DISCOVERY_ENABLED_YN`, `MEMBER_ID`")})
 public class Member extends AuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

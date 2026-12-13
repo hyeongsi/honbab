@@ -13,7 +13,7 @@ import sihyeong.johbab.common.domain.AuditableEntity;
 @SuperBuilder
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "tb_rct_revision", uniqueConstraints = {@UniqueConstraint(name = "uk_rct_revision_1", columnNames = {"`RECRUITMENT_ID`", "`REVISION_NO`"})})
+@Table(name = "`TB_RCT_REVISION`", uniqueConstraints = {@UniqueConstraint(name = "uk_rct_revision_1", columnNames = {"`RECRUITMENT_ID`", "`REVISION_NO`"})})
 @Check(constraints = "(REVISION_NO > 0) and (MEAL_END_DTM > MEAL_START_DTM)")
 public class RecruitmentRevision extends AuditableEntity {
     @Id

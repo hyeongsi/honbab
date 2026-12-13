@@ -11,7 +11,7 @@ import sihyeong.johbab.common.domain.AuditableEntity;
 @SuperBuilder
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "tb_geo_area", uniqueConstraints = {@UniqueConstraint(name = "uk_geo_area_1", columnNames = {"`EXTERNAL_AREA_CD`"})})
+@Table(name = "`TB_GEO_AREA`", uniqueConstraints = {@UniqueConstraint(name = "uk_geo_area_1", columnNames = {"`EXTERNAL_AREA_CD`"})})
 public class Area extends AuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

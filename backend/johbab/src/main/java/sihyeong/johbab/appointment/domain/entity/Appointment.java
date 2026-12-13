@@ -17,7 +17,7 @@ import sihyeong.johbab.recruitment.domain.entity.Recruitment;
 @SuperBuilder
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "tb_apm_appointment")
+@Table(name = "`TB_APM_APPOINTMENT`")
 @Check(constraints = "(MEAL_END_DTM > MEAL_START_DTM) and ((RECRUITMENT_ID is null and OFFER_ID is not null) or (RECRUITMENT_ID is not null and OFFER_ID is null))")
 public class Appointment extends AuditableEntity {
     @Id

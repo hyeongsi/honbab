@@ -75,6 +75,16 @@ class JpaMappingTest {
     }
 
     @Test
+    void createsAllPhysicalTablesWithUppercaseNames() {
+        var names = entityManager.createNativeQuery("SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = 'PUBLIC'").getResultList();
+        assertEquals(java.util.Set.of("TB_MBR_MEMBER", "TB_GEO_AREA", "TB_MBR_AREA",
+                "TB_RCT_RECRUITMENT", "TB_RCT_REVISION", "TB_RCT_APPLICATION",
+                "TB_MCH_OFFER", "TB_APM_APPOINTMENT", "TB_APM_MEMBER",
+                "TB_RCT_CHANGE_PROPOSAL", "TB_RCT_CHANGE_RESPONSE", "TB_CHT_MESSAGE"),
+                new java.util.HashSet<>(names));
+    }
+
+    @Test
     void mapsAllTwelveDesignedEntities() {
         assertEquals(12, entityManager.getMetamodel().getEntities().size());
     }

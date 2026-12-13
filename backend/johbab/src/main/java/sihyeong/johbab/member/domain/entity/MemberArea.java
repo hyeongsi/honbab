@@ -14,7 +14,7 @@ import sihyeong.johbab.common.domain.AuditableEntity;
 @SuperBuilder
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "tb_mbr_area", uniqueConstraints = {@UniqueConstraint(name = "uk_mbr_area_1", columnNames = {"`MEMBER_ID`", "`AREA_ID`"})}, indexes = {@Index(name = "ix_mbr_area_1", columnList = "`AREA_ID`")})
+@Table(name = "`TB_MBR_AREA`", uniqueConstraints = {@UniqueConstraint(name = "uk_mbr_area_1", columnNames = {"`MEMBER_ID`", "`AREA_ID`"})}, indexes = {@Index(name = "ix_mbr_area_1", columnList = "`AREA_ID`")})
 public class MemberArea extends AuditableEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

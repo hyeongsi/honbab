@@ -17,7 +17,7 @@ import sihyeong.johbab.member.domain.entity.Member;
 @SuperBuilder
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "tb_mch_offer", indexes = {@Index(name = "ix_mch_offer_1", columnList = "`SENDER_MEMBER_ID`, `RECIPIENT_MEMBER_ID`, `OFFER_STATUS_CD`"), @Index(name = "ix_mch_offer_2", columnList = "`RECIPIENT_MEMBER_ID`, `OFFER_STATUS_CD`, `CREATED_AT_DTM`"), @Index(name = "ix_mch_offer_3", columnList = "`AREA_ID`"), @Index(name = "ix_mch_offer_4", columnList = "`OFFER_STATUS_CD`, `MEAL_START_DTM`")})
+@Table(name = "`TB_MCH_OFFER`", indexes = {@Index(name = "ix_mch_offer_1", columnList = "`SENDER_MEMBER_ID`, `RECIPIENT_MEMBER_ID`, `OFFER_STATUS_CD`"), @Index(name = "ix_mch_offer_2", columnList = "`RECIPIENT_MEMBER_ID`, `OFFER_STATUS_CD`, `CREATED_AT_DTM`"), @Index(name = "ix_mch_offer_3", columnList = "`AREA_ID`"), @Index(name = "ix_mch_offer_4", columnList = "`OFFER_STATUS_CD`, `MEAL_START_DTM`")})
 @Check(constraints = "(SENDER_MEMBER_ID <> RECIPIENT_MEMBER_ID) and (MEAL_END_DTM > MEAL_START_DTM)")
 public class MealOffer extends AuditableEntity {
     @Id
