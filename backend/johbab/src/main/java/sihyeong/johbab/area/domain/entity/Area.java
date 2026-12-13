@@ -1,4 +1,4 @@
-package sihyeong.johbab.area.domain;
+package sihyeong.johbab.area.domain.entity;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;

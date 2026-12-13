@@ -1,4 +1,4 @@
-package sihyeong.johbab.appointment.domain;
+package sihyeong.johbab.appointment.domain.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.Check;
 import sihyeong.johbab.common.domain.AuditableEntity;
-import sihyeong.johbab.member.domain.Member;
+import sihyeong.johbab.member.domain.entity.Member;
 
 @Getter
 @SuperBuilder

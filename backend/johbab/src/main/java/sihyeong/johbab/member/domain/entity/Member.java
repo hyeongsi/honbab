@@ -1,4 +1,4 @@
-package sihyeong.johbab.member.domain;
+package sihyeong.johbab.member.domain.entity;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnDefault;

@@ -1,13 +1,13 @@
-package sihyeong.johbab.chat.domain;
+package sihyeong.johbab.chat.domain.entity;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import sihyeong.johbab.appointment.domain.Appointment;
+import sihyeong.johbab.appointment.domain.entity.Appointment;
 import sihyeong.johbab.common.domain.AuditableEntity;
-import sihyeong.johbab.member.domain.Member;
+import sihyeong.johbab.member.domain.entity.Member;
 
 @Getter
 @SuperBuilder

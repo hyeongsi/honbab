@@ -1,4 +1,4 @@
-package sihyeong.johbab.recruitment.domain;
+package sihyeong.johbab.recruitment.domain.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;

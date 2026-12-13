@@ -8,11 +8,11 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.transaction.annotation.Transactional;
-import sihyeong.johbab.area.domain.Area;
-import sihyeong.johbab.appointment.domain.Appointment;
-import sihyeong.johbab.recruitment.domain.Recruitment;
-import sihyeong.johbab.member.domain.Member;
-import sihyeong.johbab.member.domain.MemberArea;
+import sihyeong.johbab.area.domain.entity.Area;
+import sihyeong.johbab.appointment.domain.entity.Appointment;
+import sihyeong.johbab.recruitment.domain.entity.Recruitment;
+import sihyeong.johbab.member.domain.entity.Member;
+import sihyeong.johbab.member.domain.entity.MemberArea;
 
 @SpringBootTest(properties = {
         "spring.config.import=optional:classpath:config/database-dev.properties",

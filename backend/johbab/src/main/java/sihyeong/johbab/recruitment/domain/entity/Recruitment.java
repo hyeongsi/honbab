@@ -1,4 +1,4 @@
-package sihyeong.johbab.recruitment.domain;
+package sihyeong.johbab.recruitment.domain.entity;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -8,9 +8,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.Check;
-import sihyeong.johbab.area.domain.Area;
+import sihyeong.johbab.area.domain.entity.Area;
 import sihyeong.johbab.common.domain.AuditableEntity;
-import sihyeong.johbab.member.domain.Member;
+import sihyeong.johbab.member.domain.entity.Member;
 
 @Getter
 @SuperBuilder

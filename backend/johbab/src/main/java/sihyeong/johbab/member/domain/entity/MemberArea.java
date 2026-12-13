@@ -1,4 +1,4 @@
-package sihyeong.johbab.member.domain;
+package sihyeong.johbab.member.domain.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -7,7 +7,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-import sihyeong.johbab.area.domain.Area;
+import sihyeong.johbab.area.domain.entity.Area;
 import sihyeong.johbab.common.domain.AuditableEntity;
 
 @Getter
