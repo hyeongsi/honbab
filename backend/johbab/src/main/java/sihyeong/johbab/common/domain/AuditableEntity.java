@@ -1,6 +1,7 @@
 package sihyeong.johbab.common.domain;
 
 import jakarta.persistence.Column;
+import org.hibernate.annotations.Comment;
 import jakarta.persistence.MappedSuperclass;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
@@ -19,14 +20,18 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public abstract class AuditableEntity {
     @Column(name = "`CREATED_BY_ID`", nullable = false, length = 100, updatable = false)
+    @Comment("생성 행위자 식별자")
     private String createdById;
     @ColumnDefault("CURRENT_TIMESTAMP(6)")
     @Column(name = "`CREATED_AT_DTM`", nullable = false, updatable = false)
+    @Comment("생성 일시")
     private LocalDateTime createdAt;
     @Column(name = "`UPDATED_BY_ID`", nullable = false, length = 100)
+    @Comment("최종 수정 행위자 식별자")
     private String updatedById;
     @ColumnDefault("CURRENT_TIMESTAMP(6)")
     @Column(name = "`UPDATED_AT_DTM`", nullable = false)
+    @Comment("최종 수정 일시")
     private LocalDateTime updatedAt;
     @Transient
     private boolean updateActorProvided;

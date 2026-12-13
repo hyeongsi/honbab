@@ -101,6 +101,25 @@ class JpaMappingTest {
     }
 
     @Test
+    void createsCommentsForEveryTableAndColumn() {
+        Number missingTables = (Number) entityManager.createNativeQuery(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES "
+                        + "WHERE TABLE_SCHEMA = 'PUBLIC' AND (REMARKS IS NULL OR TRIM(REMARKS) = '')")
+                .getSingleResult();
+        Number missingColumns = (Number) entityManager.createNativeQuery(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS "
+                        + "WHERE TABLE_SCHEMA = 'PUBLIC' AND (REMARKS IS NULL OR TRIM(REMARKS) = '')")
+                .getSingleResult();
+        assertEquals(0L, missingTables.longValue());
+        assertEquals(0L, missingColumns.longValue());
+        String comment = (String) entityManager.createNativeQuery(
+                "SELECT REMARKS FROM INFORMATION_SCHEMA.COLUMNS "
+                        + "WHERE TABLE_SCHEMA = 'PUBLIC' AND TABLE_NAME = 'TB_MBR_MEMBER' "
+                        + "AND COLUMN_NAME = 'CREATED_BY_ID'").getSingleResult();
+        assertEquals("생성 행위자 식별자", comment);
+    }
+
+    @Test
     void mapsAllTwelveDesignedEntities() {
         assertEquals(12, entityManager.getMetamodel().getEntities().size());
     }
