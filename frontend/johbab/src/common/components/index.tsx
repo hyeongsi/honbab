@@ -61,7 +61,7 @@ export function Chip({ label, variant = 'pill', selected = false, disabled = fal
   const [hovered, setHovered] = useState(false);
   return (
     <Pressable {...props} accessibilityRole="button" accessibilityLabel={props.accessibilityLabel ?? label}
-      accessibilityState={{ ...accessibilityState, selected, disabled }} disabled={disabled}
+      aria-pressed={selected} accessibilityState={{ ...accessibilityState, selected, disabled }} disabled={disabled}
       onFocus={(event) => { setFocused(true); props.onFocus?.(event); }}
       onBlur={(event) => { setFocused(false); props.onBlur?.(event); }}
       onHoverIn={(event) => { setHovered(true); props.onHoverIn?.(event); }}
@@ -79,7 +79,7 @@ export function Tab({ label, badge, selected = false, disabled = false, accessib
   const [hovered, setHovered] = useState(false);
   return (
     <Pressable {...props} accessibilityRole="tab" accessibilityLabel={props.accessibilityLabel ?? label}
-      accessibilityState={{ ...accessibilityState, selected, disabled }} disabled={disabled}
+      aria-selected={selected} accessibilityState={{ ...accessibilityState, selected, disabled }} disabled={disabled}
       onFocus={(event) => { setFocused(true); props.onFocus?.(event); }}
       onBlur={(event) => { setFocused(false); props.onBlur?.(event); }}
       onHoverIn={(event) => { setHovered(true); props.onHoverIn?.(event); }}
@@ -220,7 +220,3 @@ const styles = StyleSheet.create({
   navigationItem: { flex: 1, minHeight: semantic.layout.touchTargetMin, alignItems: 'center', justifyContent: 'center', gap: primitive.space.x1 },
   navigationLabel: { fontSize: primitive.fontSize.xs, lineHeight: primitive.lineHeight.xs },
 });
-
-
-
-
