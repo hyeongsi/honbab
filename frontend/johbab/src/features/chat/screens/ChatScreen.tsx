@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppText, Chip, ScreenHeader } from '../../../common/components';
@@ -19,8 +20,9 @@ const sampleChats = [
 ];
 
 export default function ChatScreen() {
+  const router = useRouter();
   const [filter, setFilter] = useState<Filter>('전체');
-  const { message, setMessage, unavailable } = usePreviewNotice();
+  const { message, setMessage } = usePreviewNotice();
   const chats = filter === '전체' ? sampleChats : sampleChats.filter((chat) => chat.category === filter);
 
   return <AppScreen activeRoute="chat" notice={message} onDismissNotice={() => setMessage('')}>
@@ -29,7 +31,7 @@ export default function ChatScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
           {filters.map((item) => <Chip key={item} variant="filter" label={item} selected={filter === item} onPress={() => { setFilter(item); setMessage(''); }}/>) }
         </ScrollView>
-        <View>{chats.map((chat) => <ChatListItem key={chat.id} title={chat.title} preview={chat.preview} time={chat.time} avatars={[null, null, null]} avatarContent={<Image source={referenceImage} accessible={false} style={[styles.referenceImage, { top: -chat.offset }]}/>} onPress={unavailable}/>)}</View>
+        <View>{chats.map((chat) => <ChatListItem key={chat.id} title={chat.title} preview={chat.preview} time={chat.time} avatars={[null, null, null]} avatarContent={<Image source={referenceImage} accessible={false} style={[styles.referenceImage, { top: -chat.offset }]}/>} onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: chat.id, title: chat.title } })}/>)}</View>
         <AppText variant="caption" style={styles.note}>화면 확인을 위한 가상 대화와 필터 예시입니다.</AppText>
         
       </ScrollView></AppScreen>;
@@ -43,8 +45,3 @@ const styles = StyleSheet.create({
   referenceImage: { position: 'absolute', width: 345, height: 844, left: -15 },
   note: { color: semantic.color.textSecondary },
 });
-
-
-
-
-
