@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import { Bell } from 'lucide-react-native';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -7,19 +8,16 @@ import { MealCard, RegionSelector, SectionHeading } from '../../../common/compon
 import { component, primitive, semantic } from '../../../common/theme/tokens';
 import { AppScreen } from '../../../common/components/AppScreen';
 import { usePreviewNotice } from '../../../common/components/usePreviewNotice';
+import { DataState } from '../../../common/components/DataState';
+import { sampleMeals } from '../../recruitment/data/sampleMeals';
 
 // 원본 이미지에서 음식 영역만 보여주는 개발 검수용 샘플입니다.
 const referenceImage = require('../../../../assets/home-reference.png');
 const referenceOffsets: Record<string, number> = { '1': 330, '2': 476, '3': 619 };
 
 const filters = ['전체', '한식', '중식', '일식', '양식', '카페·브런치'] as const;
-const sampleMeals = [
-  { id: '1', title: '저녁에 따뜻한 한식 함께해요', time: '오늘 18:30 ~ 19:30', location: '한솔동 일대', food: '한식', participantCount: 2, capacity: 4 },
-  { id: '2', title: '점심에 파스타 어때요?', time: '내일 12:00 ~ 13:00', location: '한솔동 일대', food: '양식', participantCount: 1, capacity: 4 },
-  { id: '3', title: '가볍게 분식 같이 먹어요!', time: '내일 18:00 ~ 19:00', location: '한솔동 일대', food: '분식', participantCount: 3, capacity: 4 },
-];
-
 export default function HomeScreen() {
+  const router = useRouter();
   const { message, setMessage, unavailable } = usePreviewNotice();
   const [filter, setFilter] = useState<string>('전체');
   const meals = filter === '전체' ? sampleMeals : sampleMeals.filter((meal) => meal.food === filter);
@@ -32,14 +30,14 @@ export default function HomeScreen() {
           </Pressable>
         } />
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-          <RegionSelector label="한솔동" onPress={unavailable} />
+          <RegionSelector label="한솔동" onPress={() => router.push('/explore-region')} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
             {filters.map((item) => <Chip key={item} label={item} selected={filter === item} onPress={() => setFilter(item)} />)}
           </ScrollView>
           <SectionHeading title="지금 모집 중인 식사" actionLabel="더보기" onAction={unavailable} />
           <View style={styles.cards}>
-            {meals.length ? meals.map((meal) => <MealCard key={meal.id} {...meal} imageContent={<Image source={referenceImage} accessible={false} style={[styles.referenceImage, { top: -referenceOffsets[meal.id] }]} />} onPress={unavailable} />) :
-              <AppText style={styles.empty}>이 조건의 예시 식사가 없습니다.</AppText>}
+            {meals.length ? meals.map((meal) => <MealCard key={meal.id} {...meal} imageContent={<Image source={referenceImage} accessible={false} style={[styles.referenceImage, { top: -referenceOffsets[meal.id] }]} />} onPress={() => router.push({ pathname: '/meal/[id]', params: { id: meal.id } })} />) :
+              <DataState state="empty" title="이 조건의 식사가 없어요" description="이 동네에서 함께 먹을 식사를 직접 모집해 보세요." actionLabel="직접 모집하기" onAction={() => router.push('/recruitment-write')}/>}
           </View>
           <AppText variant="caption" style={styles.sample}>화면 확인을 위한 가상 데이터입니다.</AppText>
         </ScrollView></AppScreen>
@@ -55,15 +53,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: primitive.space.x3, paddingTop: primitive.space.x3, paddingBottom: semantic.space.section, gap: semantic.space.section },
   filters: { gap: primitive.space.x2 },
   cards: { gap: semantic.space.item, marginHorizontal: -primitive.space.x1 },
-  empty: { color: semantic.color.textSecondary, paddingVertical: semantic.space.section },
+
   sample: { color: semantic.color.textSecondary },
 });
-
-
-
-
-
-
-
-
-

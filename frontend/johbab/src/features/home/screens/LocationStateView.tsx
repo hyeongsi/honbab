@@ -1,0 +1,17 @@
+import { AppText, Badge, Button, Card } from '../../../common/components';
+
+export type LocationState = 'unregistered' | 'no-main' | 'expired' | 'verify' | 'failed-with-main' | 'failed-no-main' | 'current-check' | 'current-failed' | 'success';
+export type LocationAction = 'register' | 'verify' | 'secondary' | 'current' | 'home' | 'retry' | 'fallback';
+export function LocationStateView({ state, candidate, onAction }: { state: LocationState; candidate: string; onAction: (action: LocationAction) => void }) {
+  switch (state) {
+    case 'unregistered': return <><AppText variant="section">식사할 지역을 등록해 주세요</AppText><AppText>등록한 지역을 기준으로 함께 먹을 모집글을 보여드려요.</AppText><Button label="지역 등록하기" onPress={() => onAction('register')}/></>;
+    case 'no-main': return <><AppText variant="section">주 활동 지역이 아직 없어요</AppText><AppText>주 지역은 해당 동네에서 위치를 확인해야 해요. 확인 전에도 보조 지역에서 모집 탐색·신청과 사람 찾기·제안을 할 수 있어요.</AppText><AppText>새 모집글 작성은 주 지역 확인 후 가능해요. 프로필에 주 지역은 표시되지 않아요.</AppText><Button label="주 지역 선택" onPress={() => onAction('register')}/><Button label="보조 지역 탐색" variant="secondary" onPress={() => onAction('secondary')}/><Button label="현재 위치 확인" variant="secondary" onPress={() => onAction('current')}/></>;
+    case 'expired': return <><Badge label="주 지역 확인 만료" tone="warning"/><AppText variant="section">주 활동 지역을 다시 확인해 주세요</AppText><AppText>주 지역 확인 후 90일이 지나 홈의 주 지역 추천과 프로필 지역 표시가 잠시 중단돼요.</AppText><AppText>보조 지역이나 확인된 현재 위치에서 탐색과 신청은 가능해요. 새 모집 작성에는 주 지역 확인이 필요해요.</AppText><Button label="주 지역 다시 확인" onPress={() => onAction('verify')}/><Button label="보조 지역 보기" variant="secondary" onPress={() => onAction('secondary')}/><Button label="현재 위치 확인" variant="secondary" onPress={() => onAction('current')}/></>;
+    case 'verify': return <><AppText variant="section">주 지역 확인</AppText><Card><AppText>확인할 동네 · {candidate}</AppText></Card><AppText>해당 동네에 있을 때 위치 접근을 허용하고 확인해요. 권한 거부나 확인 실패 시 등록되지 않아요.</AppText><Button label="기기 위치 확인" disabled/></>;
+    case 'failed-with-main': return <><AppText variant="section">현재 위치를 확인할 수 없어요</AppText><AppText accessibilityRole="alert">위치 접근이 허용되지 않았거나 위치 확인에 실패했어요.</AppText><AppText>기존 주 지역 확인이 유효하다면 이번 실패로 유효 기간이 바뀌지 않아요.</AppText><Button label="주 지역으로 계속 보기" onPress={() => onAction('home')}/><Button label="등록된 보조 지역 보기" variant="secondary" onPress={() => onAction('secondary')}/></>;
+    case 'failed-no-main': return <><AppText variant="section">현재 위치를 확인할 수 없어요</AppText><AppText accessibilityRole="alert">위치 접근이 허용되지 않았거나 위치 확인에 실패했어요.</AppText><AppText>주 지역은 해당 동네에서 위치 확인이 필요해요. 위치 확인 없이 보조 지역을 선택해 탐색할 수도 있어요.</AppText><Button label="이용 방법 보기" onPress={() => onAction('fallback')}/></>;
+    case 'current-check': return <><AppText variant="section">현재 위치로 탐색</AppText><AppText>현재 위치 확인은 이용자가 선택할 때만 진행해요. 확인한 동네는 이번 탐색에만 사용하며 주 지역을 바꾸거나 인증하지 않아요.</AppText><Button label="기기 위치 확인" disabled/></>;
+    case 'current-failed': return <><AppText variant="section">현재 위치를 확인할 수 없어요</AppText><AppText accessibilityRole="alert">위치 권한이 거부됐거나 위치 확인에 실패했어요.</AppText><AppText>기존 주 지역과 그 확인 유효 기간은 바뀌지 않아요.</AppText><Button label="다시 확인" onPress={() => onAction('retry')}/><Button label="가능한 이용 방법 보기" variant="secondary" onPress={() => onAction('fallback')}/></>;
+    case 'success': return <><Badge label="확인 성공" tone="success"/><AppText variant="section">주 지역 확인</AppText><AppText>확인한 동네 · {candidate}</AppText><AppText>주 지역 추천과 새 모집 작성이 가능해져요. 프로필 지역 표시는 기존 노출 설정을 따르며 설정을 자동으로 켜지 않아요.</AppText><Button label="이전 화면으로" onPress={() => onAction('fallback')}/></>;
+  }
+}

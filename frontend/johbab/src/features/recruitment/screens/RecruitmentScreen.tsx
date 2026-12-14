@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 
-import { AppText, Button, ScreenHeader, Tab, Tabs } from '../../../common/components';
+import { AppText, Badge, Button, Card, ScreenHeader, Tab, Tabs } from '../../../common/components';
 import { MealCard } from '../../../common/components/patterns';
 import { component, primitive, semantic } from '../../../common/theme/tokens';
 import { AppScreen } from '../../../common/components/AppScreen';
@@ -19,8 +20,10 @@ const tabLabels = ['내 모집글', '신청 관리', '승인 대기'] as const;
 type TabLabel = typeof tabLabels[number];
 
 export default function RecruitmentScreen() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<TabLabel>('내 모집글');
-  const { message, setMessage, unavailable } = usePreviewNotice();
+  const { message, setMessage } = usePreviewNotice();
+  const manage = (title: string) => router.push({ pathname: '/recruitment-manage', params: { title } });
 
   return (
     <AppScreen activeRoute="recruitment" notice={message} onDismissNotice={() => setMessage('')}>
@@ -30,12 +33,12 @@ export default function RecruitmentScreen() {
         </View>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
           {activeTab === '내 모집글' ? <>
-            <Button label="모집하기" leadingIcon={<Plus size={component.icon.large} color={component.button.foreground}/>} onPress={unavailable} />
+            <Button label="모집하기" leadingIcon={<Plus size={component.icon.large} color={component.button.foreground}/>} onPress={() => router.push('/recruitment-write')} />
             <View style={styles.cards}>{sampleMeals.map(({ offset, ...meal }) =>
-              <MealCard key={meal.id} {...meal} surface="management" imageContent={<Image source={referenceImage} accessible={false} style={[styles.referenceImage, { top: -offset }]} />} onPress={unavailable} onMorePress={unavailable} />
+              <MealCard key={meal.id} {...meal} surface="management" imageContent={<Image source={referenceImage} accessible={false} style={[styles.referenceImage, { top: -offset }]} />} onPress={() => manage(meal.title)} onMorePress={() => manage(meal.title)} />
             )}</View>
             <AppText variant="caption" style={styles.note}>화면 확인을 위한 가상 데이터입니다.</AppText>
-          </> : <AppText style={styles.note}>{activeTab} 화면은 아직 연결되지 않았습니다.</AppText>}
+          </> : activeTab === '승인 대기' ? <><AppText variant="bodyStrong">승인할 신청 · 예시</AppText><Card><Badge label="승인 대기" tone="accent"/><AppText variant="bodyStrong">신청자 B</AppText><AppText>든든한 점심 같이해요!</AppText></Card><Button label="신청자 관리" onPress={() => manage('든든한 점심 같이해요!')}/><AppText variant="caption" style={styles.note}>검수용 가상 신청입니다.</AppText></> : <><AppText variant="bodyStrong">내 신청</AppText><Card><Badge label="승인 대기" tone="accent"/><AppText variant="bodyStrong">저녁에 따뜻한 한식 함께해요</AppText><AppText>작성자의 승인을 기다리는 예시입니다.</AppText></Card><Button label="신청 내역 확인" onPress={() => router.push('/application-detail')}/><AppText variant="caption" style={styles.note}>실제 신청 내역은 연결되지 않았습니다.</AppText></>}
           
         </ScrollView></AppScreen>
   );
@@ -50,9 +53,3 @@ const styles = StyleSheet.create({
   referenceImage: { position: 'absolute', width: 345, height: 844, left: -19 },
   note: { color: semantic.color.textSecondary },
 });
-
-
-
-
-
-
