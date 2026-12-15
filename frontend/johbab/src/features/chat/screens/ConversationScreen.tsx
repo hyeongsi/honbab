@@ -9,13 +9,13 @@ import { ConversationStateView, conversationStates, type ConversationAction, typ
 
 export default function ConversationScreen() {
   const router = useRouter();
-  const { title, reviewState } = useLocalSearchParams<{ title?: string; reviewState?: string }>();
+  const { id, title, reviewState } = useLocalSearchParams<{ id?: string; title?: string; reviewState?: string }>();
   const [text, setText] = useState('');
   const [notice, setNotice] = useState('');
   // A query parameter is only a development fixture, never an access decision.
   const state: ConversationState = __DEV__ && conversationStates.some((item) => item === reviewState) ? reviewState as ConversationState : 'active';
   const onAction = (action: ConversationAction) => {
-    if (action === 'appointment') router.push({ pathname: '/appointment-detail', params: { title: title || '약속 채팅' } });
+    if (action === 'appointment') router.push({ pathname: '/appointment-detail', params: { id: id || 'review', title: title || '약속 채팅' } });
     else if (action === 'report') router.push('/report-target');
     else if (action === 'retry') setNotice('대화 조회 기능이 아직 연결되지 않았습니다.');
     else setNotice('채팅 기능이 아직 연결되지 않아 전송되지 않았습니다.');
