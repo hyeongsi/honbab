@@ -3,13 +3,14 @@ import { useRouter } from 'expo-router';
 import { Bell } from 'lucide-react-native';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { AppText, Chip, ScreenHeader } from '../../../common/components';
+import { AppText, Button, Chip, ScreenHeader } from '../../../common/components';
 import { MealCard, RegionSelector, SectionHeading } from '../../../common/components/patterns';
 import { component, primitive, semantic } from '../../../common/theme/tokens';
 import { AppScreen } from '../../../common/components/AppScreen';
 import { usePreviewNotice } from '../../../common/components/usePreviewNotice';
 import { DataState } from '../../../common/components/DataState';
 import { sampleMeals } from '../../recruitment/data/sampleMeals';
+import { usePreviewRegion } from '../context/PreviewRegionContext';
 
 // 원본 이미지에서 음식 영역만 보여주는 개발 검수용 샘플입니다.
 const referenceImage = require('../../../../assets/home-reference.png');
@@ -20,7 +21,8 @@ export default function HomeScreen() {
   const router = useRouter();
   const { message, setMessage, unavailable } = usePreviewNotice();
   const [filter, setFilter] = useState<string>('전체');
-  const meals = filter === '전체' ? sampleMeals : sampleMeals.filter((meal) => meal.food === filter);
+  const { region } = usePreviewRegion();
+  const meals = sampleMeals.filter((meal) => meal.location.startsWith(region) && (filter === '전체' || meal.food === filter));
 
   return (
     <AppScreen activeRoute="home" notice={message} onDismissNotice={() => setMessage('')}>
@@ -30,7 +32,8 @@ export default function HomeScreen() {
           </Pressable>
         } />
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content}>
-          <RegionSelector label="한솔동" onPress={() => router.push('/explore-region')} />
+          <Button label="화면 검수 목록" variant="secondary" onPress={() => router.push('/screen-review')} />
+          <RegionSelector label={region} onPress={() => router.push('/explore-region')} />
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>
             {filters.map((item) => <Chip key={item} label={item} selected={filter === item} onPress={() => setFilter(item)} />)}
           </ScrollView>
