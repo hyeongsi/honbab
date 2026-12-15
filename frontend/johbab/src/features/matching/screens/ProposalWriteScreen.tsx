@@ -1,10 +1,11 @@
-import { useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useRef, useState } from 'react';
+import { usePreventRemove, useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText, Button, Input } from '../../../common/components';
 import { component, semantic } from '../../../common/theme/tokens';
+import { ConfirmDialog } from '../../../common/components/ConfirmDialog';
 import { isFutureMealPeriod, suggestEndTime } from '../../../common/utils/mealDateTime';
 
 type Fields = { startDate: string; startTime: string; endDate: string; endTime: string; food: string; area: string; meeting: string };
@@ -15,6 +16,19 @@ export default function ProposalWriteScreen() {
   const [fields, setFields] = useState(initial);
   const [endEdited, setEndEdited] = useState(false);
   const [notice, setNotice] = useState('');
+  const [confirmExit, setConfirmExit] = useState(false);
+  const pendingRemoval = useRef<(() => void) | null>(null);
+  const hasChanges = Object.values(fields).some((value) => value.trim());
+  const disablePrevention = usePreventRemove(hasChanges, ({ repeat }) => { pendingRemoval.current = repeat; setConfirmExit(true); });
+  const back = () => {
+    if (hasChanges) { pendingRemoval.current = null; setConfirmExit(true); return; }
+    if (router.canGoBack()) router.back(); else router.replace('/matching');
+  };
+  const leave = () => {
+    setConfirmExit(false); disablePrevention();
+    if (pendingRemoval.current) { const repeat = pendingRemoval.current; pendingRemoval.current = null; repeat(); }
+    else if (router.canGoBack()) router.back(); else router.replace('/matching');
+  };
   const change = (name: keyof Fields) => (value: string) => {
     if (name === 'endDate' || name === 'endTime') setEndEdited(true);
     setFields((current) => {
@@ -31,7 +45,7 @@ export default function ProposalWriteScreen() {
     setNotice('제안 기능이 아직 연결되지 않아 전송되지 않았습니다.');
   };
   return <SafeAreaView style={styles.safe} edges={['top', 'bottom']}><View style={styles.container}>
-    <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="뒤로 가기" onPress={() => router.canGoBack() ? router.back() : router.replace('/matching')} style={styles.back}><ArrowLeft size={component.icon.large} color={semantic.color.text}/></Pressable><AppText variant="bodyStrong">식사 제안</AppText></View>
+    <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="뒤로 가기" onPress={back} style={styles.back}><ArrowLeft size={component.icon.large} color={semantic.color.text}/></Pressable><AppText variant="bodyStrong">식사 제안</AppText></View>
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <AppText variant="section">식사 제안</AppText><AppText>지우님에게 제안해요.</AppText>
       <Input label="시작 날짜 · 필수 (YYYY-MM-DD)" value={fields.startDate} onChangeText={change('startDate')} placeholder="2027-01-01"/>
@@ -43,6 +57,7 @@ export default function ProposalWriteScreen() {
       {!!notice && <AppText accessibilityLiveRegion="polite" style={styles.error}>{notice}</AppText>}<Button label="식사 제안 보내기" onPress={submit}/>
       <AppText variant="caption" style={styles.muted}>검수용 화면이며 실제 제안이 전송되지 않습니다.</AppText>
     </ScrollView>
+    <ConfirmDialog visible={confirmExit} title="작성을 그만둘까요?" confirmLabel="나가기" onCancel={() => { pendingRemoval.current = null; setConfirmExit(false); }} onConfirm={leave}>나가면 작성한 내용이 사라져요.</ConfirmDialog>
   </View></SafeAreaView>;
 }
 const styles = StyleSheet.create({
