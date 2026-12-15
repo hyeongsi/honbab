@@ -12,13 +12,14 @@ export default function ReportScreen() {
   const [description, setDescription] = useState('');
   const [review, setReview] = useState(false);
   const [notice, setNotice] = useState('');
-  return <Subscreen title={review ? '신고 내용 확인' : '이용자 신고'} onBack={review ? () => setReview(false) : undefined}>
+  const editReport = () => { setReview(false); setNotice(''); };
+  return <Subscreen title={review ? '신고 내용 확인' : '이용자 신고'} onBack={review ? editReport : undefined}>
     <AppText variant="section">{review ? '신고 내용을 확인해 주세요' : '이용자 신고'}</AppText>
     <AppText>신고 대상 · {target || '가상 이용자'}</AppText>
     {review ? <>
       <Card><AppText>사유 · {reason}</AppText><AppText>추가 설명 · {description.trim() || '없음'}</AppText><AppText>이미지 · 첨부 없음</AppText></Card>
       <AppText>신고와 차단은 별개예요. 신고만으로 상대가 자동 차단되지 않아요.</AppText>
-      <Button label="내용 수정" variant="secondary" onPress={() => setReview(false)}/>
+      <Button label="내용 수정" variant="secondary" onPress={editReport}/>
       <Button label="신고 접수" onPress={() => setNotice('신고 기능이 아직 연결되지 않아 접수되지 않았습니다.')}/>
     </> : <>
       <AppText variant="label">신고 사유 · 필수</AppText>
