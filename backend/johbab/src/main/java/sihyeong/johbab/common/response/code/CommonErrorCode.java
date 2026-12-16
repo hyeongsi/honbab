@@ -26,6 +26,15 @@ public class CommonErrorCode implements ErrorCode {
     public static final CommonErrorCode NOT_FOUND =
         new CommonErrorCode(HttpStatus.NOT_FOUND, "C004", "리소스를 찾을 수 없습니다.");
 
+    public static final CommonErrorCode STATE_CHANGED =
+        new CommonErrorCode(HttpStatus.CONFLICT, "STATE_CHANGED", "모집 상태가 변경되었습니다. 다시 확인해 주세요.");
+
+    public static final CommonErrorCode IDEMPOTENCY_KEY_REUSED =
+        new CommonErrorCode(HttpStatus.CONFLICT, "IDEMPOTENCY_KEY_REUSED", "동일한 요청 키가 다른 요청에 사용되었습니다.");
+
+    public static final CommonErrorCode SERVICE_UNAVAILABLE =
+        new CommonErrorCode(HttpStatus.SERVICE_UNAVAILABLE, "C006", "모집 기능을 준비 중입니다.");
+
     public static final CommonErrorCode INTERNAL_SERVER_ERROR =
         new CommonErrorCode(HttpStatus.INTERNAL_SERVER_ERROR, "C005", "서버 내부 오류입니다.");
 

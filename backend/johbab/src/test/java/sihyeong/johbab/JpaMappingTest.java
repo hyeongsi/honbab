@@ -80,7 +80,7 @@ class JpaMappingTest {
         assertEquals(java.util.Set.of("TB_MBR_MEMBER", "TB_GEO_AREA", "TB_MBR_AREA",
                 "TB_RCT_RECRUITMENT", "TB_RCT_REVISION", "TB_RCT_APPLICATION",
                 "TB_MCH_OFFER", "TB_APM_APPOINTMENT", "TB_APM_MEMBER",
-                "TB_RCT_CHANGE_PROPOSAL", "TB_RCT_CHANGE_RESPONSE", "TB_CHT_MESSAGE"),
+                "TB_RCT_CHANGE_PROPOSAL", "TB_RCT_CHANGE_RESPONSE", "TB_CHT_MESSAGE", "TB_SEC_IDENTITY", "TB_API_IDEMPOTENCY", "TB_SAF_BLOCK", "TB_SAF_RESTRICTION"),
                 new java.util.HashSet<>(names));
     }
 
@@ -120,8 +120,8 @@ class JpaMappingTest {
     }
 
     @Test
-    void mapsAllTwelveDesignedEntities() {
-        assertEquals(12, entityManager.getMetamodel().getEntities().size());
+    void mapsDesignedAndInfrastructureEntities() {
+        assertEquals(16, entityManager.getMetamodel().getEntities().size());
     }
 
     @Test

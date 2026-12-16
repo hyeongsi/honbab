@@ -63,5 +63,9 @@ public class Recruitment extends AuditableEntity {
     @Comment("모집 전체 취소 사유")
     private String cancellationReason;
 
+    public void closeForCapacity() {
+        if (status != Status.OPEN) throw new IllegalStateException("Recruitment is not open");
+        status = Status.CLOSED;
+    }
     public enum Status { OPEN, CLOSED, CANCELLED }
 }

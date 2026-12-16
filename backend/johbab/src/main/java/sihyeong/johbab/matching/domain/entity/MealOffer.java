@@ -70,5 +70,16 @@ public class MealOffer extends AuditableEntity {
     @Comment("응답 또는 처리 일시")
     private LocalDateTime processedAt;
 
-    public enum Status { PENDING, ACCEPTED, REJECTED, CANCELLED, EXPIRED }
+    @Column(name="`ENDED_BY_MEMBER_ID`", columnDefinition="BIGINT UNSIGNED")
+    @Comment("종료 조치 회원 식별자")
+    private Long endedByMemberId;
+    public void endForBlock(long blocker,LocalDateTime at) {
+        if(status!=Status.PENDING) throw new IllegalStateException("Offer is not pending");
+        status=Status.ENDED_BLOCK;processedAt=at;endedByMemberId=blocker;
+    }
+    public void endForRestriction(LocalDateTime at) {
+        if(status!=Status.PENDING) throw new IllegalStateException("Offer is not pending");
+        status=Status.ENDED_RESTRICTION;processedAt=at;endedByMemberId=null;
+    }
+    public enum Status { PENDING, ACCEPTED, REJECTED, CANCELLED, EXPIRED, ENDED_BLOCK, ENDED_RESTRICTION }
 }

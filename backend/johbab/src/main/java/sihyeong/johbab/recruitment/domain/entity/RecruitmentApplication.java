@@ -2,6 +2,7 @@ package sihyeong.johbab.recruitment.domain.entity;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.Comment;
+import java.time.LocalDateTime;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import lombok.AccessLevel;
@@ -49,5 +50,39 @@ public class RecruitmentApplication extends AuditableEntity {
     @Comment("모집 신청 상태 코드")
     private Status status;
 
-    public enum Status { PENDING, APPROVED, REJECTED, CANCELLED, FULL, EXPIRED }
+    @Column(name="`ENDED_AT_DTM`") @Comment("신청 종료 시각")
+    private LocalDateTime endedAt;
+    @Column(name="`ENDED_MEAL_START_DTM`") @Comment("종료 당시 식사 시작 시각")
+    private LocalDateTime endedMealStart;
+    @Column(name="`ENDED_MEAL_END_DTM`") @Comment("종료 당시 식사 종료 시각")
+    private LocalDateTime endedMealEnd;
+    @Column(name="`ENDED_BY_MEMBER_ID`", columnDefinition="BIGINT UNSIGNED") @Comment("종료 조치 회원 식별자")
+    private Long endedByMemberId;
+    public void endForBlock(long blocker, LocalDateTime at, RecruitmentRevision latest) {
+        if(status != Status.PENDING) throw new IllegalStateException("Application is not pending");
+        status=Status.ENDED_BLOCK; endedAt=at; endedByMemberId=blocker;
+        endedMealStart=latest.getMealStart(); endedMealEnd=latest.getMealEnd();
+    }
+    public void endForRestriction(LocalDateTime at,RecruitmentRevision latest) {
+        if(status!=Status.PENDING) throw new IllegalStateException("Application is not pending");
+        status=Status.ENDED_RESTRICTION;endedAt=at;endedByMemberId=null;
+        endedMealStart=latest.getMealStart();endedMealEnd=latest.getMealEnd();
+    }
+    public void approvePending() {
+        if (status != Status.PENDING) throw new IllegalStateException("Application is not pending");
+        status = Status.APPROVED;
+    }
+    public void finishForCapacity() {
+        if (status != Status.PENDING) throw new IllegalStateException("Application is not pending");
+        status = Status.FULL;
+    }
+    public void cancelPending() {
+        if (status != Status.PENDING) throw new IllegalStateException("Application is not pending");
+        status = Status.CANCELLED;
+    }
+    public void rejectPending() {
+        if (status != Status.PENDING) throw new IllegalStateException("Application is not pending");
+        status = Status.REJECTED;
+    }
+    public enum Status { PENDING, APPROVED, REJECTED, CANCELLED, FULL, EXPIRED, ENDED_BLOCK, ENDED_RESTRICTION }
 }

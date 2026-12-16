@@ -1,0 +1,24 @@
+package sihyeong.johbab.appointment.infrastructure;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.time.LocalDateTime;
+import java.util.List;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import sihyeong.johbab.appointment.domain.entity.AppointmentMember;
+public interface AppointmentMemberRepository extends JpaRepository<AppointmentMember,Long> {
+    @Query("select count(a)>0 from AppointmentMember a, AppointmentMember b where a.appointment=b.appointment and a.member.id=:one and b.member.id=:two and a.leftAt is null and b.leftAt is null and a.appointment.status=sihyeong.johbab.appointment.domain.entity.Appointment.Status.CONFIRMED and a.appointment.recruitment.participantCapacity>2")
+    boolean sharesActiveGroup(@Param("one") long one,@Param("two") long two);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select m from AppointmentMember m join fetch m.member where m.appointment.recruitment.id=:recruitment and m.appointment.status=sihyeong.johbab.appointment.domain.entity.Appointment.Status.CONFIRMED and m.leftAt is null")
+    List<AppointmentMember> activeMembers(@Param("recruitment") long recruitment);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select m from AppointmentMember m where m.member.id=:member and m.leftAt is null and m.appointment.status=sihyeong.johbab.appointment.domain.entity.Appointment.Status.CONFIRMED and (m.appointment.recruitment is null or m.appointment.recruitment.id<>:recruitment) and m.appointment.mealStart<:end and m.appointment.mealEnd>:start")
+    List<AppointmentMember> findOverlapsOther(@Param("member") long member,@Param("recruitment") long recruitment,@Param("start") LocalDateTime start,@Param("end") LocalDateTime end);
+    default boolean overlapsOther(long member,long recruitment,LocalDateTime start,LocalDateTime end) {return !findOverlapsOther(member,recruitment,start,end).isEmpty();}
+    @Query("select count(m) from AppointmentMember m where m.appointment.recruitment.id=:recruitment and m.appointment.status=sihyeong.johbab.appointment.domain.entity.Appointment.Status.CONFIRMED and m.leftAt is null")
+    long countActive(@Param("recruitment") long recruitment);
+    @Query("select count(m)>0 from AppointmentMember m where m.appointment.recruitment.id=:recruitment and m.member.id=:member and m.appointment.status=sihyeong.johbab.appointment.domain.entity.Appointment.Status.CONFIRMED and m.leftAt is null")
+    boolean isActive(@Param("recruitment") long recruitment,@Param("member") long member);
+}
