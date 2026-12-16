@@ -80,7 +80,7 @@ class JpaMappingTest {
         assertEquals(java.util.Set.of("TB_MBR_MEMBER", "TB_GEO_AREA", "TB_MBR_AREA",
                 "TB_RCT_RECRUITMENT", "TB_RCT_REVISION", "TB_RCT_APPLICATION",
                 "TB_MCH_OFFER", "TB_APM_APPOINTMENT", "TB_APM_MEMBER",
-                "TB_RCT_CHANGE_PROPOSAL", "TB_RCT_CHANGE_RESPONSE", "TB_CHT_MESSAGE"),
+                "TB_RCT_CHANGE_PROPOSAL", "TB_RCT_CHANGE_RESPONSE", "TB_CHT_MESSAGE", "TB_CM_STORED_FILE"),
                 new java.util.HashSet<>(names));
     }
 
@@ -120,8 +120,36 @@ class JpaMappingTest {
     }
 
     @Test
-    void mapsAllTwelveDesignedEntities() {
-        assertEquals(12, entityManager.getMetamodel().getEntities().size());
+    void mapsAllDesignedEntities() {
+        assertEquals(13, entityManager.getMetamodel().getEntities().size());
+    }
+
+    @Test
+    void storedFileConstraintsRejectInvalidSizeAndDuplicateStorageKey() {
+        var session = entityManager.unwrap(org.hibernate.Session.class);
+        session.doWork(connection -> {
+            String sql = "INSERT INTO \"TB_CM_STORED_FILE\" "
+                    + "(\"ORIGINAL_NM\", \"STORAGE_KEY_ID\", \"STORAGE_TYPE_CD\", "
+                    + "\"CONTENT_TYPE_VAL\", \"EXTENSION_VAL\", \"FILE_SIZE_VAL\", \"PURPOSE_CN\", \"STATUS_CD\", "
+                    + "\"CREATED_BY_ID\", \"CREATED_AT_DTM\", \"UPDATED_BY_ID\", \"UPDATED_AT_DTM\") "
+                    + "VALUES ('sample.jpg', ?, ?, 'image/jpeg', 'jpg', ?, 'PROFILE', 'ACTIVE', "
+                    + "'system:test', CURRENT_TIMESTAMP, 'system:test', CURRENT_TIMESTAMP)";
+            try (var statement = connection.prepareStatement(sql)) {
+                statement.setString(1, "key-1");
+                statement.setString(2, "LOCAL");
+                statement.setLong(3, 10);
+                assertEquals(1, statement.executeUpdate());
+                statement.setString(1, "key-2");
+                statement.setLong(3, 0);
+                var sizeError = assertThrows(java.sql.SQLException.class, statement::executeUpdate);
+                assertTrue(sizeError.getMessage().toLowerCase(java.util.Locale.ROOT).contains("ck_tb_cm_stored_file_file_size"));
+                statement.setString(1, "key-1");
+                statement.setLong(3, 10);
+                assertThrows(java.sql.SQLException.class, statement::executeUpdate);
+                statement.setString(2, "S3");
+                assertEquals(1, statement.executeUpdate());
+            }
+        });
     }
 
     @Test
