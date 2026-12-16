@@ -1,20 +1,21 @@
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { AppText, Avatar, Badge, BottomNavigation, Button, Card, Chip, Input, ScreenHeader, Tab, Tabs, Toggle, type NavigationRoute } from '../../common/components';
 import { primitive, semantic } from '../../common/theme/tokens';
 
 export default function ComponentReview() {
+  const router = useRouter();
   const [selectedTab, setSelectedTab] = useState('내 모집글');
   const [selectedChip, setSelectedChip] = useState('전체');
   const [enabled, setEnabled] = useState(false);
   const [value, setValue] = useState('');
   const [route, setRoute] = useState<NavigationRoute>('home');
-  if (!__DEV__) return null;
+
   return <>
     <Stack.Screen options={{ title: '공통 컴포넌트 검수', headerShown: false }} />
     <ScrollView style={styles.page} contentContainerStyle={styles.content}>
-      <ScreenHeader title="공통 UI 검수" subtitle="개발 검수 전용 · 서비스 화면이 아닙니다" />
+      <ScreenHeader title="공통 UI 검수" subtitle="화면 검수용 · 서비스 화면이 아닙니다" /><Button label="화면 검수 목록으로" variant="secondary" onPress={() => router.canGoBack() ? router.back() : router.replace('/screen-review')} />
       <View style={styles.section}>
         <AppText variant="section">타이포그래피</AppText>
         <AppText variant="title">우리 동네 식사 메이트</AppText>

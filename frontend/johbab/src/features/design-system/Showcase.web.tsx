@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, TextInput, Pressable, View, useWindowDimensions, type TextStyle } from 'react-native';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { ClipboardList, House, MessageCircle, UserRound, Users, Search } from 'lucide-react-native';
 import { AppText, Avatar, Badge, BottomNavigation, Button, Card, Chip, Input, ScreenHeader, Tab, Tabs, Toggle, type NavigationRoute } from '../../common/components';
 import * as commonComponents from '../../common/components';
@@ -98,6 +98,7 @@ function TokenGrid({ values }: { values: Record<string, string> }) {
 function SampleCell({ name, children }: { name: string; children: ReactNode }) { return <View style={s.sampleCell}><SmallLabel>{name}</SmallLabel>{children}</View>; }
 
 export default function Showcase() {
+  const router = useRouter();
   const [section, setSection] = useState<SectionId>('overview');
   const [search, setSearch] = useState('');
   const [chip, setChip] = useState('전체');
@@ -113,7 +114,7 @@ export default function Showcase() {
     overview: <>
       <View style={s.hero}><View><Text style={s.heroKicker}>JOHBAB / DESIGN SYSTEM</Text><Text style={s.heroTitle}>작은 기준이 모여,{ '\n' }일관된 경험을 만듭니다.</Text><Text style={s.heroDescription}>실제 프로젝트의 토큰과 공통 컴포넌트를{ '\n' }살펴보고 직접 조작해 보세요.</Text></View><View style={s.heroMark}><House size={48} color={semantic.color.primary} strokeWidth={1.5}/></View></View>
       <View style={s.stats}><View style={s.stat}><Text style={s.statNumber}>{Object.keys(semantic.color).length}</Text><Meta>SEMANTIC COLORS</Meta></View><View style={s.stat}><Text style={s.statNumber}>{Object.keys(semantic.typography).length}</Text><Meta>TEXT STYLES</Meta></View><View style={s.stat}><Text style={s.statNumber}>{Object.keys(commonComponents).length}</Text><Meta>COMPONENT EXPORTS</Meta></View></View>
-      <Panel title="시작하기" subtitle="현재 프로젝트의 단일 기준"><Text style={s.paragraph}>이 페이지는 개발 환경에서만 열리는 내부 검수 도구입니다. 색상과 스타일은 실제 토큰을, 미리보기는 실제 공통 컴포넌트를 사용합니다.</Text><Text style={s.code}>src/common/theme/tokens.ts{ '\n' }{sourcePath}</Text></Panel>
+      <Panel title="시작하기" subtitle="현재 프로젝트의 단일 기준"><Text style={s.paragraph}>이 페이지는 디자인 시스템 검수 도구입니다. 색상과 스타일은 실제 토큰을, 미리보기는 실제 공통 컴포넌트를 사용합니다.</Text><Text style={s.code}>src/common/theme/tokens.ts{ '\n' }{sourcePath}</Text></Panel>
       <View style={s.linkGrid}>{sections.filter(x => ['colors','typography','actions','navigation'].includes(x.id)).map(item => <Pressable key={item.id} onPress={() => setSection(item.id)} style={s.quickLink}><Text style={s.quickTitle}>{item.title} <Text style={s.arrow}>↗</Text></Text><Text style={s.panelSubtitle}>{item.description}</Text></Pressable>)}</View>
     </>,
     colors: <><Panel title="Semantic colors" subtitle="src/common/theme/tokens.ts · semantic.color"><TokenGrid values={semantic.color} /></Panel><Panel title="Primitive palette" subtitle="원시 색상 · semantic 토큰의 참조값"><TokenGrid values={primitive.color} /></Panel><Text style={s.note}>Secondary 전용 색상 토큰과 다크 테마는 현재 정의되어 있지 않습니다.</Text></>,
@@ -132,12 +133,12 @@ export default function Showcase() {
     audit: <><Panel title="구현 차이와 확인 사항" subtitle="현재 코드 기준 · 자동 검사 결과가 아닌 수동 점검"><View style={s.auditList}><Text style={s.auditItem}>01  버튼은 흰색 전용 전경을 사용하지만 semantic.onPrimary / textOnPrimary는 검은색입니다.</Text><Text style={s.auditItem}>02  공통 Card의 기본값은 흰색이지만 component.card.background 토큰은 따뜻한 표면입니다.</Text><Text style={s.auditItem}>03  Chip과 Tab의 눌림 opacity 0.8, Toggle의 크기, 콘텐츠 최대 폭 일부는 primitive 별칭이 아닌 직접 값입니다.</Text><Text style={s.auditItem}>04  Avatar는 이미지와 fallback만 제공하며 Loading / Error 전용 시각 variant는 없습니다.</Text><Text style={s.auditItem}>05  시스템 글꼴과 Figma의 Noto Sans KR, Lucide와 Figma 아이콘은 정확히 같다고 검증되지 않았습니다.</Text><Text style={s.auditItem}>06  네이티브 화면 터치, safe area, VoiceOver / TalkBack 및 글꼴 확대는 웹으로 검증할 수 없습니다.</Text><Text style={s.auditItem}>07  IconButton, Select, Checkbox, Radio, Toast, Modal, Skeleton, List와 상태 안내는 공통 구현이 없습니다.</Text></View></Panel><Panel title="Web compatibility" subtitle="React Native Web"><Text style={s.paragraph}>현재 표시된 공통 컴포넌트는 React Native Web에서 렌더링됩니다. Android elevation은 웹에서 같은 방식으로 렌더링되지 않으며 그림자와 시스템 글꼴은 플랫폼에 따라 다릅니다.</Text></Panel></>,
   };
   return <><Stack.Screen options={{ headerShown: false, title: 'Design System' }}/><View style={[s.shell, compact && s.shellCompact]}>
-    <View style={[s.sidebar, compact && s.sidebarCompact]}><View style={s.brand}><View style={s.brandIcon}><Text style={s.brandIconText}>J</Text></View><View><Text style={s.brandName}>johbab</Text><Text style={s.brandSub}>DESIGN SYSTEM</Text></View></View>
+    <View style={[s.sidebar, compact && s.sidebarCompact]}><Pressable accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace('/screen-review')} style={s.navItem}><Text style={s.navText}>← 화면 검수 목록으로</Text></Pressable><View style={s.brand}><View style={s.brandIcon}><Text style={s.brandIconText}>J</Text></View><View><Text style={s.brandName}>johbab</Text><Text style={s.brandSub}>DESIGN SYSTEM</Text></View></View>
       <View style={s.searchBox}><Search size={16} color={semantic.color.textSecondary}/><TextInput accessibilityLabel="쇼케이스 검색" placeholder="Search components..." placeholderTextColor={semantic.color.textSecondary} value={search} onChangeText={setSearch} style={s.searchInput}/></View>
       <ScrollView style={s.sidebarScroll} horizontal={compact} contentContainerStyle={compact ? s.mobileNav : s.navList} keyboardShouldPersistTaps="handled">{results.length === 0 ? <Text style={s.noResults}>검색 결과가 없습니다.</Text> : results.map((item, index) => <View key={item.id}>{(!compact && (index===0 || results[index-1].group!==item.group)) && <Text style={s.navGroup}>{item.group}</Text>}<Pressable accessibilityRole="button" accessibilityState={{ selected: section===item.id }} onPress={()=>setSection(item.id)} style={[s.navItem, section===item.id && s.navActive]}><Text style={[s.navText, section===item.id && s.navActiveText]}>{item.title}</Text>{!compact && section===item.id && <Text style={s.navDot}>●</Text>}</Pressable></View>)}</ScrollView>
-      {!compact && <View style={s.sidebarFooter}><View style={s.statusDot}/><Text style={s.footerText}>Development only</Text></View>}
+      {!compact && <View style={s.sidebarFooter}><View style={s.statusDot}/><Text style={s.footerText}>Design review</Text></View>}
     </View>
-    <View style={s.main}><View style={s.topbar}><Text style={s.breadcrumb}>Design system <Text style={s.breadcrumbSep}>/</Text> <Text style={s.breadcrumbActive}>{active.title}</Text></Text><View style={s.topRight}><View style={s.liveDot}/><Text style={s.topLabel}>LIGHT THEME</Text></View></View><ScrollView key={section} style={s.page} contentContainerStyle={[s.pageContent, compact && s.pageCompact]}><SectionHeading eyebrow={active.group} title={active.title} description={active.description}/>{sectionContent[section]}<View style={s.bottomNote}><Text style={s.bottomNoteText}>JOHBAB DESIGN SYSTEM · DEVELOPMENT PREVIEW</Text><Text style={s.bottomNoteText}>기준: 프로젝트 코드</Text></View></ScrollView></View>
+    <View style={s.main}><View style={s.topbar}><Text style={s.breadcrumb}>Design system <Text style={s.breadcrumbSep}>/</Text> <Text style={s.breadcrumbActive}>{active.title}</Text></Text><View style={s.topRight}><View style={s.liveDot}/><Text style={s.topLabel}>LIGHT THEME</Text></View></View><ScrollView key={section} style={s.page} contentContainerStyle={[s.pageContent, compact && s.pageCompact]}><SectionHeading eyebrow={active.group} title={active.title} description={active.description}/>{sectionContent[section]}<View style={s.bottomNote}><Text style={s.bottomNoteText}>JOHBAB DESIGN SYSTEM · DESIGN REVIEW</Text><Text style={s.bottomNoteText}>기준: 프로젝트 코드</Text></View></ScrollView></View>
   </View></>;
 }
 
