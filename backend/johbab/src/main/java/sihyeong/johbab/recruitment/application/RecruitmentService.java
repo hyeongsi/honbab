@@ -56,7 +56,7 @@ public class RecruitmentService {
         if (recruitment.getAuthor().getId().equals(actor)) throw new BizException(CommonErrorCode.FORBIDDEN);
         access.requireInteraction(actor,recruitment.getAuthor().getId());
         if (recruitment.getStatus()!=Recruitment.Status.OPEN || !revision.getId().equals(request.revisionId()) || !revision.getMealStart().isAfter(LocalDateTime.now(ZoneOffset.UTC)) || applications.existsByRecruitmentIdAndApplicantIdAndStatusIn(id,actor,List.of(RecruitmentApplication.Status.PENDING,RecruitmentApplication.Status.APPROVED,RecruitmentApplication.Status.REJECTED))) throw new BizException(CommonErrorCode.STATE_CHANGED);
-        var result=applications.save(RecruitmentApplication.builder().createdById("member:"+actor).recruitment(recruitment).applicant(member).confirmedRevision(revision).note(request.note()).status(RecruitmentApplication.Status.PENDING).build());
+        var result=applications.save(RecruitmentApplication.builder().createdById("member:"+actor).recruitment(recruitment).applicant(member).initialRevision(revision).confirmedRevision(revision).note(request.note()).status(RecruitmentApplication.Status.PENDING).build());
         return new Applied(result.getId().toString(),result.getStatus().name(),revision.getId().toString());
     }
     @Transactional(isolation=Isolation.READ_COMMITTED)

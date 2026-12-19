@@ -153,4 +153,23 @@ class RecruitmentMySqlConcurrencyTest {
       });
    } finally {pool.shutdownNow();}
  }
+
+ record RevisionFixture(long author,long applicant,long application,long initial,long current) {}
+ @Test void mysqlReconfirmationPersistsInitialAndConfirmedRevisions() {
+   var tx=new TransactionTemplate(manager);tx.setIsolationLevel(org.springframework.transaction.TransactionDefinition.ISOLATION_READ_COMMITTED);
+   var f=tx.execute(status -> {
+      var author=members.saveAndFlush(Member.builder().createdById("test").nickname("작성자").build());
+      var applicant=members.saveAndFlush(Member.builder().createdById("test").nickname("신청자").build());
+      var area=areas.saveAndFlush(Area.builder().createdById("test").externalAreaCode("mysql-revision").name("동네").build());
+      var r=recruitments.saveAndFlush(Recruitment.builder().createdById("test").author(author).area(area).title("점심").participantCapacity(3).status(Recruitment.Status.OPEN).build());
+      var start=LocalDateTime.now(ZoneOffset.UTC).plusDays(3);
+      var first=revisions.saveAndFlush(RecruitmentRevision.builder().createdById("test").recruitment(r).revisionNo(1).mealStart(start).mealEnd(start.plusHours(1)).food("한식").build());
+      var application=applications.saveAndFlush(RecruitmentApplication.builder().createdById("test").recruitment(r).applicant(applicant).initialRevision(first).confirmedRevision(first).status(RecruitmentApplication.Status.PENDING).build());
+      var second=revisions.saveAndFlush(RecruitmentRevision.builder().createdById("test").recruitment(r).revisionNo(2).mealStart(start.plusHours(1)).mealEnd(start.plusHours(2)).food("양식").build());
+      return new RevisionFixture(author.getId(),applicant.getId(),application.getId(),first.getId(),second.getId());
+   });
+   var service=new MyApplicationService(mock(RecruitmentSafetyGate.class),access,applications,recruitments,revisions,members,participants);
+   tx.executeWithoutResult(t->service.reconfirm(f.applicant(),f.application(),f.current()));
+   tx.executeWithoutResult(t->{var a=applications.findById(f.application()).orElseThrow();assertEquals(f.initial(),a.getInitialRevision().getId());assertEquals(f.current(),a.getConfirmedRevision().getId());});
+ }
 }

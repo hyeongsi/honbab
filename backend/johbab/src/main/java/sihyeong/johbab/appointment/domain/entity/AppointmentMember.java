@@ -46,4 +46,15 @@ public class AppointmentMember extends AuditableEntity {
     @Column(name = "`REPORT_BASIS_MEAL_START_DTM`")
     @Comment("참여 취소 당시 신고 기준 식사 시작 일시")
     private LocalDateTime reportBasisMealStart;
+    @Column(name="`RESTRICTION_READ_BEFORE_DTM`") @Comment("제한에 따른 채팅 읽기 상한")
+    private LocalDateTime restrictionReadBefore;
+    @Column(name="`LEFT_MEAL_END_DTM`") @Comment("참여 취소 당시 식사 종료 시각")
+    private LocalDateTime leftMealEnd;
+    @Column(name="`LEFT_FOOD_NM`",length=200) @Comment("참여 취소 당시 음식")
+    private String leftFood;
+    public void cancelParticipationForRestriction(LocalDateTime now,LocalDateTime restrictionStart) {
+        if(leftAt!=null) return;
+        if(now.isBefore(joinedAt)) throw new IllegalStateException("종료 시각이 참여 시각보다 빠릅니다.");
+        leftAt=now;reportBasisMealStart=appointment.getMealStart();leftMealEnd=appointment.getMealEnd();leftFood=appointment.getFood();restrictionReadBefore=restrictionStart;
+    }
 }

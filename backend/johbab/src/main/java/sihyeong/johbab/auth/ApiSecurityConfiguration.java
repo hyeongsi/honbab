@@ -14,17 +14,18 @@ import java.util.List;
 @Configuration
 public class ApiSecurityConfiguration {
     @Bean
-    SecurityFilterChain apiSecurity(HttpSecurity http, ExternalIdentityRepository identities,
+    SecurityFilterChain apiSecurity(HttpSecurity http, ExternalIdentityRepository identities, SecurityAuthenticationEntryPoint authenticationEntryPoint,
             @Value("${app.auth.issuer-uri:}") String issuer,
             @Value("${app.auth.audience:}") String audience) throws Exception {
-        http.csrf(csrf -> csrf.disable())
+        http.exceptionHandling(errors -> errors.authenticationEntryPoint(authenticationEntryPoint))
+            .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
         if (issuer.isBlank() || audience.isBlank()) {
             http.authorizeHttpRequests(auth -> auth.anyRequest().denyAll());
         } else {
             JwtDecoder decoder = decoder(issuer, audience);
             http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
-                .oauth2ResourceServer(resource -> resource.jwt(jwt -> jwt.decoder(decoder).jwtAuthenticationConverter(token -> {
+                .oauth2ResourceServer(resource -> resource.authenticationEntryPoint(authenticationEntryPoint).jwt(jwt -> jwt.decoder(decoder).jwtAuthenticationConverter(token -> {
                     String iss = token.getClaimAsString("iss");
                     String sub = token.getSubject();
                     if (iss == null || sub == null || sub.isBlank()) throw new org.springframework.security.authentication.BadCredentialsException("Invalid identity");

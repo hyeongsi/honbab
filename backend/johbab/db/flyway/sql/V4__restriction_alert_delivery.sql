@@ -1,0 +1,4 @@
+ALTER TABLE `TB_SAF_RECOVERY_ALERT`
+ ADD COLUMN `attempt_count` INT NOT NULL DEFAULT 0 COMMENT '발송 시도 횟수',
+ ADD COLUMN `next_attempt_at` DATETIME(6) NULL COMMENT '다음 발송 시각',
+ ADD COLUMN `claimed_at` DATETIME(6) NULL COMMENT '발송 작업 시작 시각';

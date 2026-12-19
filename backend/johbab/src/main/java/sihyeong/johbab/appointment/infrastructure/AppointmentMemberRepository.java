@@ -8,6 +8,17 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import sihyeong.johbab.appointment.domain.entity.AppointmentMember;
 public interface AppointmentMemberRepository extends JpaRepository<AppointmentMember,Long> {
+    @Query("select distinct m.appointment.id from AppointmentMember m where m.member.id=:member and m.appointment.id<:before order by m.appointment.id desc")
+    List<Long> listOwnAppointmentIds(@Param("member") long member,@Param("before") long before,org.springframework.data.domain.Pageable pageable);
+    @Query("select distinct m.member.id from AppointmentMember m where m.appointment.id=:appointment order by m.member.id")
+    List<Long> memberIds(@Param("appointment") long appointment);
+    @Query("select m from AppointmentMember m join fetch m.member where m.appointment.id=:appointment order by m.joinedAt desc,m.id desc")
+    List<AppointmentMember> history(@Param("appointment") long appointment);
+    @Query("select m.appointment.id from AppointmentMember m where m.member.id=:member and m.leftAt is null and m.appointment.status=sihyeong.johbab.appointment.domain.entity.Appointment.Status.CONFIRMED and m.appointment.mealStart>:since order by m.appointment.id")
+    List<Long> confirmedAppointmentIds(@Param("member") long member,@Param("since") LocalDateTime since);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select m from AppointmentMember m where m.appointment.id=:appointment and m.member.id=:member and m.leftAt is null")
+    java.util.Optional<AppointmentMember> findActiveLocked(@Param("appointment") long appointment,@Param("member") long member);
     @Query("select count(a)>0 from AppointmentMember a, AppointmentMember b where a.appointment=b.appointment and a.member.id=:one and b.member.id=:two and a.leftAt is null and b.leftAt is null and a.appointment.status=sihyeong.johbab.appointment.domain.entity.Appointment.Status.CONFIRMED and a.appointment.recruitment.participantCapacity>2")
     boolean sharesActiveGroup(@Param("one") long one,@Param("two") long two);
     @Lock(LockModeType.PESSIMISTIC_WRITE)

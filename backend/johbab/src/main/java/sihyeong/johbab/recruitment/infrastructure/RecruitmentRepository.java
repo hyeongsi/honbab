@@ -21,6 +21,8 @@ public interface RecruitmentRepository extends JpaRepository<Recruitment,Long> {
         and not exists (select x.id from MemberRestriction x where x.member=r.author and x.active=true and (x.expiresAt is null or x.expiresAt>current_timestamp))
         """)
     Page<Recruitment> visibleByArea(@Param("actor") long actor,@Param("area") long area,Pageable pageable);
+    @Query("select r.id from Recruitment r where r.author.id=:author and r.status<>sihyeong.johbab.recruitment.domain.entity.Recruitment.Status.CANCELLED order by r.id")
+    java.util.List<Long> activeAuthoredIds(@Param("author") long author);
     @Lock(LockModeType.PESSIMISTIC_WRITE) @Query("select r from Recruitment r where r.id = :id")
     Optional<Recruitment> findLocked(@Param("id") long id);
 }
