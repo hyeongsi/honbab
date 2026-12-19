@@ -27,11 +27,20 @@ public class IdempotencyExecutor {
         var existing=records.findByMemberIdAndOperationAndKeyHash(actor,operation,keyHash);
         if(existing.isPresent()) {
             if(!existing.get().getRequestHash().equals(requestHash)) throw new BizException(CommonErrorCode.IDEMPOTENCY_KEY_REUSED);
+            if(existing.get().getResultValue()==null) throw new BizException(CommonErrorCode.IDEMPOTENCY_RESULT_REDACTED);
             return decode.apply(existing.get().getResultValue());
         }
         T result=action.get();
         records.save(new IdempotencyRecord(actor,operation,keyHash,requestHash,encode.apply(result)));
         return result;
+    }
+    /** Absence is not proof of non-execution: another transaction may be in progress. */
+    @Transactional(propagation=Propagation.MANDATORY)
+    public java.util.Optional<String> lookup(long actor,String operation,String key,String request) {
+        if(key==null || key.isBlank() || key.length()>128) throw new BizException(CommonErrorCode.BAD_REQUEST);
+        var record=records.findByMemberIdAndOperationAndKeyHash(actor,operation,hash(key));
+        if(record.isPresent() && !record.get().getRequestHash().equals(hash(request))) throw new BizException(CommonErrorCode.IDEMPOTENCY_KEY_REUSED);
+        return record.map(IdempotencyRecord::getResultValue);
     }
     public static String fingerprint(Object... fields) {
         var out=new StringBuilder();

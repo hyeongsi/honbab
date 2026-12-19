@@ -32,6 +32,9 @@ public class CommonErrorCode implements ErrorCode {
     public static final CommonErrorCode IDEMPOTENCY_KEY_REUSED =
         new CommonErrorCode(HttpStatus.CONFLICT, "IDEMPOTENCY_KEY_REUSED", "동일한 요청 키가 다른 요청에 사용되었습니다.");
 
+    public static final CommonErrorCode IDEMPOTENCY_RESULT_REDACTED =
+        new CommonErrorCode(HttpStatus.CONFLICT, "IDEMPOTENCY_RESULT_REDACTED", "이전 요청 결과가 정리되어 재실행할 수 없습니다.");
+
     public static final CommonErrorCode SERVICE_UNAVAILABLE =
         new CommonErrorCode(HttpStatus.SERVICE_UNAVAILABLE, "C006", "모집 기능을 준비 중입니다.");
 

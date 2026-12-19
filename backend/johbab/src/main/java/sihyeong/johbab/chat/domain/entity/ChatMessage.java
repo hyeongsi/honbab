@@ -14,7 +14,7 @@ import sihyeong.johbab.member.domain.entity.Member;
 @SuperBuilder
 @Entity
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "`TB_CHT_MESSAGE`", indexes = {@Index(name = "ix_cht_message_1", columnList = "`APPOINTMENT_ID`, `CREATED_AT_DTM`, `MESSAGE_ID`"), @Index(name = "ix_cht_message_2", columnList = "`SENDER_MEMBER_ID`")})
+@Table(name = "`TB_CHT_MESSAGE`", indexes = {@Index(name = "ix_cht_message_1", columnList = "`APPOINTMENT_ID`, `CREATED_AT_DTM`, `MESSAGE_ID`"), @Index(name = "ix_cht_message_2", columnList = "`SENDER_MEMBER_ID`"), @Index(name = "ix_cht_message_3", columnList = "`APPOINTMENT_ID`, `MESSAGE_ID`")})
 @Comment("약속 채팅 메시지")
 public class ChatMessage extends AuditableEntity {
     @Id
