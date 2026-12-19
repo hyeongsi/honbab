@@ -67,5 +67,6 @@ public class Recruitment extends AuditableEntity {
         if (status != Status.OPEN) throw new IllegalStateException("Recruitment is not open");
         status = Status.CLOSED;
     }
+    public void cancelForRestriction() {if(status!=Status.CANCELLED)status=Status.CANCELLED;}
     public enum Status { OPEN, CLOSED, CANCELLED }
 }

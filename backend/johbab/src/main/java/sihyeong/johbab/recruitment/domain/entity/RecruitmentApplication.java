@@ -35,6 +35,11 @@ public class RecruitmentApplication extends AuditableEntity {
     @Comment("신청자 회원 식별자")
     private Member applicant;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "`INITIAL_REVISION_ID`", updatable = false, columnDefinition = "BIGINT UNSIGNED")
+    @Comment("신청 당시 확인한 최초 모집 조건 이력 식별자")
+    private RecruitmentRevision initialRevision;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "`CONFIRMED_REVISION_ID`", nullable = false, columnDefinition = "BIGINT UNSIGNED")
     @Comment("신청자가 마지막으로 확인한 모집 조건 이력 식별자")
@@ -67,6 +72,10 @@ public class RecruitmentApplication extends AuditableEntity {
         if(status!=Status.PENDING) throw new IllegalStateException("Application is not pending");
         status=Status.ENDED_RESTRICTION;endedAt=at;endedByMemberId=null;
         endedMealStart=latest.getMealStart();endedMealEnd=latest.getMealEnd();
+    }
+    public void confirmRevision(RecruitmentRevision revision) {
+        if (status != Status.PENDING || !recruitment.getId().equals(revision.getRecruitment().getId())) throw new IllegalStateException("Invalid revision confirmation");
+        confirmedRevision=revision;
     }
     public void approvePending() {
         if (status != Status.PENDING) throw new IllegalStateException("Application is not pending");

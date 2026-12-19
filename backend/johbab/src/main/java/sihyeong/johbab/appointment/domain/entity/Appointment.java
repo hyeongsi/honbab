@@ -57,5 +57,9 @@ public class Appointment extends AuditableEntity {
     @Comment("약속 상태 코드")
     private Status status;
 
+    @Column(name="`CANCELLED_AT_DTM`") @Comment("약속 취소 일시")
+    private LocalDateTime cancelledAt;
+    public void cancelForRestriction(LocalDateTime now) { if(status==Status.CONFIRMED) {status=Status.CANCELLED;cancelledAt=now;} }
+
     public enum Status { CONFIRMED, CANCELLED }
 }

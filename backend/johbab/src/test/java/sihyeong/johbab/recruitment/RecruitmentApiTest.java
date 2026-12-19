@@ -76,4 +76,24 @@ class RecruitmentApiTest {
             .andExpect(status().isServiceUnavailable()).andExpect(jsonPath("$.code").value("C006"));
         verifyNoInteractions(recruitments,applications);
     }
+
+    @Test void endedSummaryDoesNotSerializePrivateFields() throws Exception {
+        var service=mock(MyApplicationService.class);
+        when(service.detail(2L,1L)).thenReturn(new MyApplicationService.EndedSummary("1","ENDED","2030-01-01T03:00Z","2030-01-01T04:00Z"));
+        var client=MockMvcBuilders.standaloneSetup(new sihyeong.johbab.recruitment.api.MyApplicationDetailController(service)).setControllerAdvice(new GlobalExceptionHandler()).build();
+        client.perform(get("/api/v1/me/applications/1").principal(()->"2"))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("ENDED"))
+            .andExpect(jsonPath("$.data.food").doesNotExist()).andExpect(jsonPath("$.data.initialTerms").doesNotExist())
+            .andExpect(jsonPath("$.data.currentTerms").doesNotExist()).andExpect(jsonPath("$.data.author").doesNotExist())
+            .andExpect(jsonPath("$.data.meetingPlace").doesNotExist()).andExpect(jsonPath("$.data.reason").doesNotExist());
+    }
+    @Test void detailAndReconfirmationRemainBlockedByDefaultGate() throws Exception {
+        var gate=new UnavailableSafetyGate();
+        var service=new MyApplicationService(gate,mock(sihyeong.johbab.safety.RecruitmentAccessPolicy.class),applications,recruitments,mock(RevisionRepository.class),mock(RecruitmentMemberRepository.class),mock(sihyeong.johbab.appointment.infrastructure.AppointmentMemberRepository.class));
+        var client=MockMvcBuilders.standaloneSetup(new sihyeong.johbab.recruitment.api.MyApplicationDetailController(service)).setControllerAdvice(new GlobalExceptionHandler()).build();
+        client.perform(get("/api/v1/me/applications/1").principal(()->"2")).andExpect(status().isServiceUnavailable());
+        client.perform(post("/api/v1/me/applications/1/reconfirmation").principal(()->"2").contentType(MediaType.APPLICATION_JSON).content("{\"revisionId\":1}"))
+            .andExpect(status().isServiceUnavailable());
+        verifyNoInteractions(applications,recruitments);
+    }
 }

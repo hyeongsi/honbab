@@ -185,8 +185,9 @@ class RecruitmentPersistenceTest {
         var v=revisions.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.RecruitmentRevision.builder().createdById("test").recruitment(r).revisionNo(1).mealStart(start).mealEnd(start.plusHours(1)).food("한식").build());
         var a=applications.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.RecruitmentApplication.builder().createdById("test").recruitment(r).applicant(applicant).confirmedRevision(v).status(sihyeong.johbab.recruitment.domain.entity.RecruitmentApplication.Status.PENDING).build());
         var offer=offers.saveAndFlush(sihyeong.johbab.matching.domain.entity.MealOffer.builder().createdById("test").sender(applicant).recipient(author).area(area).mealStart(start).mealEnd(start.plusHours(1)).food("한식").meetingPlace("장소").status(sihyeong.johbab.matching.domain.entity.MealOffer.Status.PENDING).build());
-        var service=new sihyeong.johbab.safety.MemberRestrictionService(mock(RecruitmentSafetyGate.class),mock(sihyeong.johbab.safety.RestrictionOperatorAuthorization.class),members,restrictions,applications,revisions,offers);
+        var service=new sihyeong.johbab.safety.MemberRestrictionService(mock(RecruitmentSafetyGate.class),mock(sihyeong.johbab.safety.RestrictionOperatorAuthorization.class),members,restrictions,applications,revisions,offers,mock(org.springframework.context.ApplicationEventPublisher.class));
         var first=service.issue(operator.getId(),applicant.getId(),1);assertTrue(first.effectsPending());
+        new sihyeong.johbab.safety.RestrictionCancellationProcessor(restrictions,members,recruitments,revisions,appointments,participants,applications,offers).process(Long.parseLong(first.restrictionId()),LocalDateTime.now(ZoneOffset.UTC).plusSeconds(1));
         entityManager.flush();entityManager.clear();
         assertEquals(sihyeong.johbab.recruitment.domain.entity.RecruitmentApplication.Status.ENDED_RESTRICTION,applications.findById(a.getId()).orElseThrow().getStatus());
         assertEquals(sihyeong.johbab.matching.domain.entity.MealOffer.Status.ENDED_RESTRICTION,offers.findById(offer.getId()).orElseThrow().getStatus());
@@ -202,7 +203,91 @@ class RecruitmentPersistenceTest {
         assertFalse(access.isRestricted(applicant.getId()));
         assertEquals(sihyeong.johbab.recruitment.domain.entity.RecruitmentApplication.Status.ENDED_RESTRICTION,applications.findById(a.getId()).orElseThrow().getStatus());
         assertThrows(sihyeong.johbab.common.exception.BizException.class,()->service.issue(operator.getId(),applicant.getId(),2));
-        var guarded=new sihyeong.johbab.safety.MemberRestrictionService(mock(RecruitmentSafetyGate.class),new sihyeong.johbab.safety.UnavailableRestrictionOperatorAuthorization(),members,restrictions,applications,revisions,offers);
+        var guarded=new sihyeong.johbab.safety.MemberRestrictionService(mock(RecruitmentSafetyGate.class),new sihyeong.johbab.safety.UnavailableRestrictionOperatorAuthorization(),members,restrictions,applications,revisions,offers,mock(org.springframework.context.ApplicationEventPublisher.class));
         assertEquals(503,assertThrows(sihyeong.johbab.common.exception.BizException.class,()->guarded.issue(operator.getId(),applicant.getId(),1)).getErrorCode().getStatus().value());
+    }
+
+    @Test void preservesOriginalTermsAcrossReconfirmationAndLaterChange() {
+        var author=members.saveAndFlush(Member.builder().createdById("test").nickname("작성자").build());
+        var applicant=members.saveAndFlush(Member.builder().createdById("test").nickname("신청자").build());
+        var other=members.saveAndFlush(Member.builder().createdById("test").nickname("타인").build());
+        var area=areas.saveAndFlush(Area.builder().createdById("test").externalAreaCode("1111000031").name("동네").build());
+        memberAreas.saveAndFlush(MemberArea.builder().createdById("test").member(author).area(area).primaryArea(true).areaVerifiedAt(LocalDateTime.now(ZoneOffset.UTC)).build());
+        var gate=mock(RecruitmentSafetyGate.class);
+        var writer=new RecruitmentService(gate,recruitments,revisions,applications,members,areas,memberAreas,idempotency,access);
+        var reader=new MyApplicationService(gate,access,applications,recruitments,revisions,members,participants);
+        var start=OffsetDateTime.now(ZoneOffset.UTC).plusDays(3).withNano(0);
+        var created=writer.create(author.getId(),"terms-create",new CreateRequest("점심",new MealTerms(start,start.plusHours(1),"한식"),area.getId(),3,null,"비공개 장소"));
+        long rid=Long.parseLong(created.recruitmentId());long v1id=Long.parseLong(created.revisionId());
+        var applied=writer.apply(applicant.getId(),"terms-apply",rid,new ApplyRequest(null,v1id));
+        long aid=Long.parseLong(applied.applicationId());
+        var recruitment=recruitments.findById(rid).orElseThrow();
+        var v2=revisions.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.RecruitmentRevision.builder().createdById("test").recruitment(recruitment).revisionNo(2).mealStart(start.plusHours(1).toLocalDateTime()).mealEnd(start.plusHours(2).toLocalDateTime()).food("양식").build());
+        var before=(MyApplicationService.Detail)reader.detail(applicant.getId(),aid);
+        assertEquals("한식",before.initialTerms().food());assertEquals("양식",before.currentTerms().food());assertTrue(before.needsReconfirmation());
+        assertEquals(404,assertThrows(sihyeong.johbab.common.exception.BizException.class,()->reader.detail(other.getId(),aid)).getErrorCode().getStatus().value());
+        assertEquals(409,assertThrows(sihyeong.johbab.common.exception.BizException.class,()->reader.reconfirm(applicant.getId(),aid,v1id)).getErrorCode().getStatus().value());
+        assertFalse(reader.reconfirm(applicant.getId(),aid,v2.getId()).needsReconfirmation());
+        entityManager.flush();entityManager.clear();
+        var confirmed=applications.findById(aid).orElseThrow();assertEquals(v1id,confirmed.getInitialRevision().getId());assertEquals(v2.getId(),confirmed.getConfirmedRevision().getId());
+        var r2=recruitments.findById(rid).orElseThrow();
+        revisions.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.RecruitmentRevision.builder().createdById("test").recruitment(r2).revisionNo(3).mealStart(start.plusHours(2).toLocalDateTime()).mealEnd(start.plusHours(3).toLocalDateTime()).food("일식").build());
+        var after=(MyApplicationService.Detail)reader.detail(applicant.getId(),aid);
+        assertEquals("한식",after.initialTerms().food());assertEquals("일식",after.currentTerms().food());assertTrue(after.needsReconfirmation());
+    }
+    @Test void blockEndedApplicationShowsOnlyFrozenTimeAndNeverTerms() {
+        var author=members.saveAndFlush(Member.builder().createdById("test").nickname("작성자").build());
+        var applicant=members.saveAndFlush(Member.builder().createdById("test").nickname("신청자").build());
+        var other=members.saveAndFlush(Member.builder().createdById("test").nickname("타인").build());
+        var area=areas.saveAndFlush(Area.builder().createdById("test").externalAreaCode("1111000032").name("동네").build());
+        var start=LocalDateTime.now(ZoneOffset.UTC).plusDays(2).withNano(0);
+        var recruitment=recruitments.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.Recruitment.builder().createdById("test").author(author).area(area).title("비공개 제목").meetingPlace("비공개 장소").participantCapacity(2).status(sihyeong.johbab.recruitment.domain.entity.Recruitment.Status.OPEN).build());
+        var revision=revisions.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.RecruitmentRevision.builder().createdById("test").recruitment(recruitment).revisionNo(1).mealStart(start).mealEnd(start.plusHours(1)).food("비공개 음식").build());
+        var a=applications.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.RecruitmentApplication.builder().createdById("test").recruitment(recruitment).applicant(applicant).initialRevision(revision).confirmedRevision(revision).status(sihyeong.johbab.recruitment.domain.entity.RecruitmentApplication.Status.PENDING).build());
+        a.recordUpdatedBy("member:"+author.getId());a.endForBlock(author.getId(),start.minusDays(1),revision);
+        entityManager.flush();entityManager.clear();
+        var savedRecruitment=recruitments.findById(recruitment.getId()).orElseThrow();
+        revisions.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.RecruitmentRevision.builder().createdById("test").recruitment(savedRecruitment).revisionNo(2).mealStart(start.plusHours(3)).mealEnd(start.plusHours(4)).food("변경된 음식").build());
+        blocks.saveAndFlush(new sihyeong.johbab.safety.MemberBlock(members.findById(author.getId()).orElseThrow(),members.findById(applicant.getId()).orElseThrow(),true));
+        var reader=new MyApplicationService(mock(RecruitmentSafetyGate.class),access,applications,recruitments,revisions,members,participants);
+        var view=(MyApplicationService.EndedSummary)reader.detail(applicant.getId(),a.getId());
+        assertEquals("ENDED",view.status());assertEquals(start.atOffset(ZoneOffset.UTC).toString(),view.scheduledStartAt());
+        assertEquals(4,view.getClass().getRecordComponents().length);
+        assertEquals(404,assertThrows(sihyeong.johbab.common.exception.BizException.class,()->reader.detail(other.getId(),a.getId())).getErrorCode().getStatus().value());
+    }
+
+    @Test void legacyApplicationNeverInventsInitialTerms() {
+        var author=members.saveAndFlush(Member.builder().createdById("test").nickname("작성자").build());
+        var applicant=members.saveAndFlush(Member.builder().createdById("test").nickname("신청자").build());
+        var area=areas.saveAndFlush(Area.builder().createdById("test").externalAreaCode("1111000033").name("동네").build());
+        var start=LocalDateTime.now(ZoneOffset.UTC).plusDays(2);
+        var recruitment=recruitments.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.Recruitment.builder().createdById("test").author(author).area(area).title("점심").participantCapacity(2).status(sihyeong.johbab.recruitment.domain.entity.Recruitment.Status.OPEN).build());
+        var revision=revisions.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.RecruitmentRevision.builder().createdById("test").recruitment(recruitment).revisionNo(1).mealStart(start).mealEnd(start.plusHours(1)).food("한식").build());
+        var a=applications.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.RecruitmentApplication.builder().createdById("test").recruitment(recruitment).applicant(applicant).confirmedRevision(revision).status(sihyeong.johbab.recruitment.domain.entity.RecruitmentApplication.Status.PENDING).build());
+        var reader=new MyApplicationService(mock(RecruitmentSafetyGate.class),access,applications,recruitments,revisions,members,participants);
+        var view=(MyApplicationService.Detail)reader.detail(applicant.getId(),a.getId());
+        assertFalse(view.initialTermsKnown());assertNull(view.initialTerms());assertEquals("한식",view.currentTerms().food());
+    }
+
+    @Test void listPaginatesAndOnlyShowsBlockReasonToInitiator() {
+        var author=members.saveAndFlush(Member.builder().createdById("test").nickname("작성자").build());
+        var applicant=members.saveAndFlush(Member.builder().createdById("test").nickname("신청자").build());
+        var other=members.saveAndFlush(Member.builder().createdById("test").nickname("다른 사람").build());
+        var area=areas.saveAndFlush(Area.builder().createdById("test").externalAreaCode("1111000065").name("동네").build());
+        var start=LocalDateTime.now(ZoneOffset.UTC).plusDays(2).withNano(0);
+        var r=recruitments.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.Recruitment.builder().createdById("test").author(author).area(area).title("비공개 제목").participantCapacity(2).status(sihyeong.johbab.recruitment.domain.entity.Recruitment.Status.OPEN).build());
+        var v=revisions.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.RecruitmentRevision.builder().createdById("test").recruitment(r).revisionNo(1).mealStart(start).mealEnd(start.plusHours(1)).food("비공개 음식").build());
+        var first=applications.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.RecruitmentApplication.builder().createdById("test").recruitment(r).applicant(applicant).initialRevision(v).confirmedRevision(v).status(sihyeong.johbab.recruitment.domain.entity.RecruitmentApplication.Status.PENDING).build());
+        first.recordUpdatedBy("test");first.endForBlock(author.getId(),start.minusDays(1),v);applications.flush();entityManager.clear();
+        var r2=recruitments.findById(r.getId()).orElseThrow();var v2=revisions.findById(v.getId()).orElseThrow();var applicant2=members.findById(applicant.getId()).orElseThrow();
+        var second=applications.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.RecruitmentApplication.builder().createdById("test").recruitment(r2).applicant(applicant2).initialRevision(v2).confirmedRevision(v2).status(sihyeong.johbab.recruitment.domain.entity.RecruitmentApplication.Status.PENDING).build());
+        second.recordUpdatedBy("test");second.endForBlock(applicant.getId(),start.minusDays(1),v2);applications.flush();entityManager.clear();
+        var service=new MyApplicationService(mock(RecruitmentSafetyGate.class),access,applications,recruitments,revisions,members,participants);
+        var page1=service.list(applicant.getId(),1,null);assertEquals(1,page1.items().size());assertNotNull(page1.nextCursor());
+        var mine=(MyApplicationService.EndedByMeSummary)page1.items().getFirst();assertEquals("BLOCKED_BY_ME",mine.reason());
+        var page2=service.list(applicant.getId(),1,page1.nextCursor());assertEquals(1,page2.items().size());assertNull(page2.nextCursor());
+        assertInstanceOf(MyApplicationService.EndedSummary.class,page2.items().getFirst());
+        assertTrue(service.list(other.getId(),10,null).items().isEmpty());
+        assertEquals(400,assertThrows(sihyeong.johbab.common.exception.BizException.class,()->service.list(other.getId(),1,page1.nextCursor())).getErrorCode().getStatus().value());
     }
 }
