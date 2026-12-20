@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useRouter } from 'expo-router';
 import { AppText, Button, Card, Input } from '../../../common/components';
 import { Subscreen } from '../../../common/components/Subscreen';
 import { semantic } from '../../../common/theme/tokens';
@@ -8,6 +9,7 @@ type Fields = { startDate: string; startTime: string; endDate: string; endTime: 
 const initial: Fields = { startDate: '', startTime: '', endDate: '', endTime: '', food: '' };
 
 export default function ChangeTermsScreen() {
+  const router = useRouter();
   const [fields, setFields] = useState(initial);
   const [review, setReview] = useState(false);
   const [notice, setNotice] = useState('');
@@ -30,6 +32,7 @@ export default function ChangeTermsScreen() {
       <AppText variant="caption">시작을 바꾸면 종료 날짜와 시간도 확인해 주세요.</AppText>
       <Input label="변경 음식 · 필수" value={fields.food} onChangeText={change('food')}/>
       <AppText>확정 참여자에게 변경을 제안하고 모두 동의하면 적용돼요.</AppText>
+      <Button label="내 약속 충돌 확인" variant="secondary" onPress={() => { if (validate()) router.push({ pathname: '/appointment-conflicts', params: { startAt: fields.startDate + ' ' + fields.startTime, endAt: fields.endDate + ' ' + fields.endTime } }); }}/>
       <Button label="변경 내용 확인" onPress={() => { if (validate()) setReview(true); }}/>
     </>}
     {!!notice && <AppText accessibilityLiveRegion="polite" style={{ color: semantic.color.textSecondary }}>{notice}</AppText>}
