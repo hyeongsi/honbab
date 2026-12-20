@@ -1,0 +1,27 @@
+import { it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import typescript from 'typescript';
+import * as sync from '../src/features/chat/realtime/chatSynchronizer.ts';
+import { ChatSendStore, chatSendScope } from '../src/features/chat/realtime/chatSendStore.ts';
+import { ChunkedPendingStorage } from '../src/features/chat/realtime/pendingStorage.ts';
+const { HONBAB_CONTRACT_URL:url, HONBAB_CONTRACT_ACTOR:actor, HONBAB_CONTRACT_AUTHOR:author, HONBAB_CONTRACT_STRANGER:stranger, HONBAB_CONTRACT_APPOINTMENT:id }=process.env;
+it('실제 백엔드에 저장된 응답 유실 메시지를 재시작 후 조회한다',{skip:!url||!actor||!id},async()=>{
+ const code=typescript.transpileModule(await readFile(new URL('../src/features/chat/realtime/chatTransport.ts',import.meta.url),'utf8'),{compilerOptions:{module:typescript.ModuleKind.CommonJS,target:typescript.ScriptTarget.ES2022}}).outputText;
+ let lose=false;const transport={exports:{}};
+ const testFetch=async(...args)=>{const response=await fetch(...args);if(lose){lose=false;assert.equal(response.status,200);throw Error('응답 유실');}return response;};
+ new Function('require','module','exports','fetch','WebSocket',code)(name=>name==='react-native'?{Platform:{OS:'android'}}:sync,transport,transport.exports,testFetch,null);
+ const {sendChatMessage,lookupChatMessage}=transport.exports,session={accountId:actor,apiBaseUrl:url,getAccessToken:async()=>actor};
+ const data=new Map(),storage=new ChunkedPendingStorage({get:async k=>data.get(k)??null,set:async(k,v)=>{data.set(k,v);},remove:async k=>{data.delete(k);}},async()=> 'a'.repeat(64),()=> 'test-generation');
+ const scope=chatSendScope(actor,url,id),key='lost-response-key',body='테스트 메시지';
+ assert.equal(await lookupChatMessage(session,id,body,key),'unknown');
+ const first=new ChatSendStore(storage);lose=true;await first.send(scope,actor,body,()=>key,(b,k)=>sendChatMessage(session,id,b,k));assert.equal(first.snapshot(scope).phase,'uncertain');
+ const restored=new ChatSendStore(storage);await restored.restore(scope,actor);assert.equal(restored.snapshot(scope).phase,'uncertain');
+ await assert.rejects(()=>lookupChatMessage(session,id,'다른 본문',key),{status:409});
+ assert.equal(await lookupChatMessage({...session,accountId:author,getAccessToken:async()=>author},id,body,key),'unknown');
+ await assert.rejects(()=>lookupChatMessage({...session,accountId:stranger,getAccessToken:async()=>stranger},id,body,key),{status:404});
+ const unauth=await fetch(url+'/api/v1/appointments/'+id+'/messages/result',{method:'POST',headers:{'Content-Type':'application/json','Idempotency-Key':key},body:JSON.stringify({body})});assert.ok([401,403].includes(unauth.status));
+ assert.equal(await restored.checkResult(scope,actor,(b,k)=>lookupChatMessage(session,id,b,k)),'confirmed');assert.equal(restored.snapshot(scope).phase,'sent');assert.equal(await storage.load(scope),null);
+ await sendChatMessage(session,id,body,key);
+ const response=await fetch(url+'/api/v1/appointments/'+id+'/messages/sync?afterId=0&limit=100',{headers:{Authorization:'Bearer '+actor}});assert.equal(response.status,200);const page=await response.json();assert.equal(page.data.items.filter(m=>m.body===body).length,1);
+});

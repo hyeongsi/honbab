@@ -5,11 +5,14 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '../../../common/components';
 import { component, semantic } from '../../../common/theme/tokens';
+import { useChatSession } from '../realtime/ChatSessionContext';
+import { LiveConversation } from './LiveConversation';
 import { ConversationStateView, conversationStates, type ConversationAction, type ConversationState } from './ConversationStateView';
 
 export default function ConversationScreen() {
   const router = useRouter();
-  const { id, title, reviewState } = useLocalSearchParams<{ id?: string; title?: string; reviewState?: string }>();
+  const { id, title, reviewState, source } = useLocalSearchParams<{ id?: string; title?: string; reviewState?: string; source?: string }>();
+  const session = useChatSession();
   const [text, setText] = useState('');
   const [notice, setNotice] = useState('');
   // A query parameter is only a development fixture, never an access decision.
@@ -20,6 +23,10 @@ export default function ConversationScreen() {
     else if (action === 'retry') setNotice('대화 조회 기능이 아직 연결되지 않았습니다.');
     else setNotice('채팅 기능이 아직 연결되지 않아 전송되지 않았습니다.');
   };
+  if (source === 'server') {
+    if (!session || !id || !/^[1-9]\d*$/.test(id)) return <SafeAreaView style={styles.safe}><View style={styles.content}><AppText accessibilityRole="alert">로그인과 약속 정보를 확인해 주세요.</AppText><Pressable accessibilityRole="button" onPress={() => router.canGoBack() ? router.back() : router.replace('/chat')}><AppText>뒤로 가기</AppText></Pressable></View></SafeAreaView>;
+    return <LiveConversation key={`${session.accountId}:${session.apiBaseUrl}:${id}`} session={session} appointmentId={id} title={title || '약속 채팅'}/>;
+  }
   const viewProps = { state, title: title || '약속 채팅', message: '반가워요. 약속한 장소에서 만나요.', input: text, onInputChange: (value: string) => { setText(value); setNotice(''); }, onAction };
   return <SafeAreaView style={styles.safe} edges={['top', 'bottom']}><View style={styles.container}>
     <View style={styles.header}><Pressable accessibilityRole="button" accessibilityLabel="뒤로 가기" onPress={() => router.canGoBack() ? router.back() : router.replace('/chat')} style={styles.back}><ArrowLeft size={component.icon.large} color={semantic.color.text}/></Pressable><AppText variant="bodyStrong" numberOfLines={1} style={styles.title}>{title || '약속 채팅'}</AppText></View>

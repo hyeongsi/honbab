@@ -8,6 +8,8 @@ import { primitive, semantic } from '../../../common/theme/tokens';
 import { AppScreen } from '../../../common/components/AppScreen';
 import { usePreviewNotice } from '../../../common/components/usePreviewNotice';
 import { sampleChats } from '../data/sampleChats';
+import { useChatSession } from '../realtime/ChatSessionContext';
+import { LiveChatList } from './LiveChatList';
 
 // 인물 이미지는 원본 참조 이미지에서 보여주는 검수용 예시입니다.
 const referenceImage = require('../../../../assets/chat-reference.png');
@@ -16,6 +18,12 @@ type Filter = typeof filters[number];
 
 
 export default function ChatScreen() {
+  const session = useChatSession();
+  if (session) return <LiveChatList key={`${session.accountId}:${session.apiBaseUrl}`} session={session}/>;
+  return <PreviewChatList/>;
+}
+
+function PreviewChatList() {
   const router = useRouter();
   const [filter, setFilter] = useState<Filter>('전체');
   const { message, setMessage } = usePreviewNotice();
