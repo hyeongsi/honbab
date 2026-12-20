@@ -80,7 +80,7 @@ class JpaMappingTest {
         assertEquals(java.util.Set.of("TB_MBR_MEMBER", "TB_GEO_AREA", "TB_MBR_AREA",
                 "TB_RCT_RECRUITMENT", "TB_RCT_REVISION", "TB_RCT_APPLICATION",
                 "TB_MCH_OFFER", "TB_APM_APPOINTMENT", "TB_APM_MEMBER",
-                "TB_RCT_CHANGE_PROPOSAL", "TB_RCT_CHANGE_RESPONSE", "TB_CHT_MESSAGE", "TB_CM_STORED_FILE", "TB_SEC_IDENTITY", "TB_API_IDEMPOTENCY", "TB_API_IDEMPOTENCY_AUDIT", "TB_SEC_AUDIT_DELIVERY", "TB_SEC_AUDIT_ALERT", "TB_SAF_BLOCK", "TB_SAF_RESTRICTION", "TB_SAF_RECOVERY_ALERT"),
+                "TB_RCT_CHANGE_PROPOSAL", "TB_RCT_CHANGE_RESPONSE", "TB_CHT_MESSAGE", "TB_CM_STORED_FILE", "TB_SEC_IDENTITY", "TB_API_IDEMPOTENCY", "TB_API_IDEMPOTENCY_AUDIT", "TB_SEC_AUDIT_DELIVERY", "TB_SEC_AUDIT_ALERT", "TB_SAF_BLOCK", "TB_SAF_RESTRICTION", "TB_SAF_RECOVERY_ALERT", "TB_NTF_INBOX"),
                 new java.util.HashSet<>(names));
     }
 
@@ -121,7 +121,7 @@ class JpaMappingTest {
 
     @Test
     void mapsAllDesignedEntities() {
-        assertEquals(21, entityManager.getMetamodel().getEntities().size());
+        assertEquals(22, entityManager.getMetamodel().getEntities().size());
     }
 
     @Test

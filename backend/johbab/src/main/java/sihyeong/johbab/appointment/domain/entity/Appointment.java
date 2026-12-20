@@ -61,5 +61,10 @@ public class Appointment extends AuditableEntity {
     private LocalDateTime cancelledAt;
     public void cancelForRestriction(LocalDateTime now) { if(status==Status.CONFIRMED) {status=Status.CANCELLED;cancelledAt=now;} }
 
+    public void updateTerms(LocalDateTime start,LocalDateTime end,String food) {
+        if(status!=Status.CONFIRMED || start==null || end==null || !end.isAfter(start) || food==null || food.isBlank())
+            throw new IllegalStateException("Invalid appointment terms");
+        this.mealStart=start;this.mealEnd=end;this.food=food;
+    }
     public enum Status { CONFIRMED, CANCELLED }
 }

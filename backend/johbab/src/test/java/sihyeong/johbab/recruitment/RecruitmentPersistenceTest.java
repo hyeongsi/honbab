@@ -43,6 +43,7 @@ class RecruitmentPersistenceTest {
         var author=members.saveAndFlush(Member.builder().createdById("test:author").nickname("작성자").build());
         var applicant=members.saveAndFlush(Member.builder().createdById("test:applicant").nickname("신청자").build());
         var area=areas.saveAndFlush(Area.builder().createdById("test:area").externalAreaCode("1111000000").name("한솔동").build());
+        memberAreas.saveAndFlush(MemberArea.builder().createdById("test").member(applicant).area(area).primaryArea(false).build());
         memberAreas.saveAndFlush(MemberArea.builder().createdById("test:author").member(author).area(area).primaryArea(true).areaVerifiedAt(LocalDateTime.now(ZoneOffset.UTC)).build());
         var service=new RecruitmentService(mock(RecruitmentSafetyGate.class),recruitments,revisions,applications,members,areas,memberAreas,idempotency,access);
         var start=OffsetDateTime.now(ZoneOffset.UTC).plusDays(1);
@@ -61,11 +62,53 @@ class RecruitmentPersistenceTest {
         assertEquals("반가워요",stored.getNote());
     }
 
+    @Test void creationUsesVerifiedPrimaryAndAllowsRegisteredSecondaryArea() {
+        var valid=members.saveAndFlush(Member.builder().createdById("test").nickname("valid").build());
+        var expired=members.saveAndFlush(Member.builder().createdById("test").nickname("expired").build());
+        var primary=areas.saveAndFlush(Area.builder().createdById("test").externalAreaCode("region-primary-test").name("primary").build());
+        var secondary=areas.saveAndFlush(Area.builder().createdById("test").externalAreaCode("region-secondary-test").name("secondary").build());
+        var now=LocalDateTime.now(ZoneOffset.UTC);
+        memberAreas.saveAndFlush(MemberArea.builder().createdById("test").member(valid).area(primary).primaryArea(true).areaVerifiedAt(now.minusDays(89)).build());
+        memberAreas.saveAndFlush(MemberArea.builder().createdById("test").member(valid).area(secondary).primaryArea(false).build());
+        memberAreas.saveAndFlush(MemberArea.builder().createdById("test").member(expired).area(primary).primaryArea(true).areaVerifiedAt(now.minusDays(91)).build());
+        memberAreas.saveAndFlush(MemberArea.builder().createdById("test").member(expired).area(secondary).primaryArea(false).build());
+        var service=new RecruitmentService(mock(RecruitmentSafetyGate.class),recruitments,revisions,applications,members,areas,memberAreas,idempotency,access);
+        var start=OffsetDateTime.now(ZoneOffset.UTC).plusDays(1);
+        var request=new CreateRequest("meal",new MealTerms(start,start.plusHours(1),"food"),secondary.getId(),2,null,null);
+        assertDoesNotThrow(()->access.requireSelectedArea(valid.getId(),primary.getId()));
+        assertDoesNotThrow(()->access.requireSelectedArea(expired.getId(),secondary.getId()));
+        assertEquals(403,assertThrows(sihyeong.johbab.common.exception.BizException.class,()->access.requireSelectedArea(expired.getId(),primary.getId())).getErrorCode().getStatus().value());
+        assertEquals(503,assertThrows(sihyeong.johbab.common.exception.BizException.class,()->access.requireSelectedArea(valid.getId(),999999L)).getErrorCode().getStatus().value());
+        assertNotNull(service.create(valid.getId(),"valid-region",request).recruitmentId());
+        assertEquals(403,assertThrows(sihyeong.johbab.common.exception.BizException.class,()->service.create(expired.getId(),"expired-region",request)).getErrorCode().getStatus().value());
+    }
+
+    @Test void browseAndApplyRequireServerKnownAreaEvidence() {
+        var author=members.saveAndFlush(Member.builder().createdById("test").nickname("author").build());
+        var applicant=members.saveAndFlush(Member.builder().createdById("test").nickname("applicant").build());
+        var expired=members.saveAndFlush(Member.builder().createdById("test").nickname("expired").build());
+        var area=areas.saveAndFlush(Area.builder().createdById("test").externalAreaCode("browse-policy").name("area").build());
+        memberAreas.saveAndFlush(MemberArea.builder().createdById("test").member(applicant).area(area).primaryArea(false).build());
+        memberAreas.saveAndFlush(MemberArea.builder().createdById("test").member(expired).area(area).primaryArea(true).areaVerifiedAt(LocalDateTime.now(ZoneOffset.UTC).minusDays(91)).build());
+        var r=recruitments.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.Recruitment.builder().createdById("test").author(author).area(area).title("meal").participantCapacity(3).status(sihyeong.johbab.recruitment.domain.entity.Recruitment.Status.OPEN).build());
+        var start=LocalDateTime.now(ZoneOffset.UTC).plusDays(1);
+        var v=revisions.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.RecruitmentRevision.builder().createdById("test").recruitment(r).revisionNo(1).mealStart(start).mealEnd(start.plusHours(1)).food("food").build());
+        var gate=mock(RecruitmentSafetyGate.class);
+        var query=new RecruitmentQueryService(gate,access,recruitments,revisions,participants,members);
+        var writer=new RecruitmentService(gate,recruitments,revisions,applications,members,areas,memberAreas,idempotency,access);
+        assertEquals(1,query.list(applicant.getId(),area.getId(),20,null).items().size());
+        assertEquals(403,assertThrows(sihyeong.johbab.common.exception.BizException.class,()->query.list(expired.getId(),area.getId(),20,null)).getErrorCode().getStatus().value());
+        assertEquals(503,assertThrows(sihyeong.johbab.common.exception.BizException.class,()->query.list(author.getId(),area.getId(),20,null)).getErrorCode().getStatus().value());
+        assertEquals(403,assertThrows(sihyeong.johbab.common.exception.BizException.class,()->writer.apply(expired.getId(),"expired-apply",r.getId(),new ApplyRequest(null,v.getId()))).getErrorCode().getStatus().value());
+        assertEquals("PENDING",writer.apply(applicant.getId(),"secondary-apply",r.getId(),new ApplyRequest(null,v.getId())).status());
+    }
+
     @Test void readHidesBlockedAuthorsButAllowsConfirmedGroupDetailWithoutLeakingPlaceToOthers() {
         var author=members.saveAndFlush(Member.builder().createdById("test").nickname("작성자").build());
         var viewer=members.saveAndFlush(Member.builder().createdById("test").nickname("참여자").build());
         var stranger=members.saveAndFlush(Member.builder().createdById("test").nickname("다른 사람").build());
         var area=areas.saveAndFlush(Area.builder().createdById("test").externalAreaCode("1111000001").name("한솔동").build());
+        memberAreas.saveAndFlush(MemberArea.builder().createdById("test").member(viewer).area(area).primaryArea(false).build());
         var start=LocalDateTime.now(ZoneOffset.UTC).plusDays(1);
         var r=recruitments.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.Recruitment.builder().createdById("test").author(author).area(area).title("점심").meetingPlace("비공개 장소").participantCapacity(3).status(sihyeong.johbab.recruitment.domain.entity.Recruitment.Status.OPEN).build());
         revisions.saveAndFlush(sihyeong.johbab.recruitment.domain.entity.RecruitmentRevision.builder().createdById("test").recruitment(r).revisionNo(1).mealStart(start).mealEnd(start.plusHours(1)).food("한식").build());
@@ -95,6 +138,8 @@ class RecruitmentPersistenceTest {
         var first=members.saveAndFlush(Member.builder().createdById("test").nickname("첫 신청자").build());
         var second=members.saveAndFlush(Member.builder().createdById("test").nickname("다른 신청자").build());
         var area=areas.saveAndFlush(Area.builder().createdById("test").externalAreaCode("1111000002").name("한솔동").build());
+        memberAreas.saveAndFlush(MemberArea.builder().createdById("test").member(first).area(area).primaryArea(false).build());
+        memberAreas.saveAndFlush(MemberArea.builder().createdById("test").member(second).area(area).primaryArea(false).build());
         memberAreas.saveAndFlush(MemberArea.builder().createdById("test").member(author).area(area).primaryArea(true).areaVerifiedAt(LocalDateTime.now(ZoneOffset.UTC)).build());
         var gate=mock(RecruitmentSafetyGate.class);
         var service=new RecruitmentService(gate,recruitments,revisions,applications,members,areas,memberAreas,idempotency,access);
@@ -212,6 +257,7 @@ class RecruitmentPersistenceTest {
         var applicant=members.saveAndFlush(Member.builder().createdById("test").nickname("신청자").build());
         var other=members.saveAndFlush(Member.builder().createdById("test").nickname("타인").build());
         var area=areas.saveAndFlush(Area.builder().createdById("test").externalAreaCode("1111000031").name("동네").build());
+        memberAreas.saveAndFlush(MemberArea.builder().createdById("test").member(applicant).area(area).primaryArea(false).build());
         memberAreas.saveAndFlush(MemberArea.builder().createdById("test").member(author).area(area).primaryArea(true).areaVerifiedAt(LocalDateTime.now(ZoneOffset.UTC)).build());
         var gate=mock(RecruitmentSafetyGate.class);
         var writer=new RecruitmentService(gate,recruitments,revisions,applications,members,areas,memberAreas,idempotency,access);

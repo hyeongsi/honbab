@@ -45,5 +45,10 @@ public class ChangeResponse extends AuditableEntity {
     @Comment("응답 또는 처리 일시")
     private LocalDateTime processedAt;
 
+    public void respond(Status outcome,LocalDateTime at) {
+        if(status!=Status.PENDING || (outcome!=Status.AGREED && outcome!=Status.REJECTED && outcome!=Status.EXPIRED))
+            throw new IllegalStateException("Invalid response transition");
+        status=outcome;processedAt=at;
+    }
     public enum Status { PENDING, AGREED, REJECTED, EXPIRED }
 }

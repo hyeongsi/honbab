@@ -58,5 +58,10 @@ public class ChangeProposal extends AuditableEntity {
     @Comment("조건 변경 제안 상태 코드")
     private Status status;
 
+    public void finish(Status outcome) {
+        if(status!=Status.PENDING || (outcome!=Status.APPLIED && outcome!=Status.ENDED && outcome!=Status.WITHDRAWN))
+            throw new IllegalStateException("Invalid change transition");
+        status=outcome;
+    }
     public enum Status { PENDING, APPLIED, WITHDRAWN, ENDED }
 }

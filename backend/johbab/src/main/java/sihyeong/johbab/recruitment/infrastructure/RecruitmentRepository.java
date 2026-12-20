@@ -23,6 +23,8 @@ public interface RecruitmentRepository extends JpaRepository<Recruitment,Long> {
     Page<Recruitment> visibleByArea(@Param("actor") long actor,@Param("area") long area,Pageable pageable);
     @Query("select r.id from Recruitment r where r.author.id=:author and r.status<>sihyeong.johbab.recruitment.domain.entity.Recruitment.Status.CANCELLED order by r.id")
     java.util.List<Long> activeAuthoredIds(@Param("author") long author);
+    @Query("select r.author.id from Recruitment r where r.id=:id")
+    Optional<Long> findAuthorId(@Param("id") long id);
     @Lock(LockModeType.PESSIMISTIC_WRITE) @Query("select r from Recruitment r where r.id = :id")
     Optional<Recruitment> findLocked(@Param("id") long id);
 }

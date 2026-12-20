@@ -81,5 +81,21 @@ public class MealOffer extends AuditableEntity {
         if(status!=Status.PENDING) throw new IllegalStateException("Offer is not pending");
         status=Status.ENDED_RESTRICTION;processedAt=at;endedByMemberId=null;
     }
+    public void reject(LocalDateTime at) {
+        if(status!=Status.PENDING) throw new IllegalStateException("Offer is not pending");
+        status=Status.REJECTED; processedAt=at;
+    }
+    public void cancel(LocalDateTime at) {
+        if(status!=Status.PENDING) throw new IllegalStateException("Offer is not pending");
+        status=Status.CANCELLED; processedAt=at;
+    }
+    public void expire(LocalDateTime at) {
+        if(status!=Status.PENDING || mealStart.isAfter(at)) throw new IllegalStateException("Offer is not due");
+        status=Status.EXPIRED; processedAt=at;
+    }
+    public void accept(LocalDateTime at) {
+        if(status!=Status.PENDING) throw new IllegalStateException("Offer is not pending");
+        status=Status.ACCEPTED; processedAt=at;
+    }
     public enum Status { PENDING, ACCEPTED, REJECTED, CANCELLED, EXPIRED, ENDED_BLOCK, ENDED_RESTRICTION }
 }

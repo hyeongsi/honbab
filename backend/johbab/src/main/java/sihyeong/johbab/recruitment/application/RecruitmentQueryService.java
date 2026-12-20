@@ -35,6 +35,7 @@ public class RecruitmentQueryService {
         if(area<=0 || limit<1 || limit>50) throw new BizException(CommonErrorCode.BAD_REQUEST);
         if(!members.existsById(actor)) throw new BizException(CommonErrorCode.UNAUTHORIZED);
         access.requireActive(actor);
+        access.requireSelectedArea(actor,area);
         int page=decode(cursor,area,limit);
         var result=recruitments.visibleByArea(actor,area,PageRequest.of(page,limit));
         var cards=result.getContent().stream().map(this::card).toList();
