@@ -5,6 +5,8 @@
 
 함께 식사할 사람을 찾고, 매칭을 실제 식사 약속으로 연결하는 서비스를 준비한다. 서비스 이름은 미정이며 honbab은 작업 폴더명이다.
 
+백엔드 실행 시 DB 접속 정보는 `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` 환경 변수로 제공한다. 로컬과 Docker에서 같은 설정 이름을 사용하며 `SPRING_PROFILES_ACTIVE=dev`로 개발 프로필을 선택할 수 있다. MySQL JDBC URL 예: `jdbc:mysql://db:3306/honbab_dev?serverTimezone=UTC`는 같은 Compose 네트워크의 서비스 이름이 `db`일 때의 주소다. Windows에서 실행하는 백엔드는 실제 호스트와 포트에 맞는 URL을 사용한다. 비밀번호는 저장소나 JAR에 넣지 않는다. 기본·dev 설정의 `ddl-auto: update`는 스키마를 변경할 수 있으므로 개발 전용 DB에서만 사용한다. 테스트는 별도의 H2 설정을 사용한다.
+
 ## 지금 알아둘 내용
 
 | 항목 | 현재 내용 |

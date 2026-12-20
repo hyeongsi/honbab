@@ -13,7 +13,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import sihyeong.johbab.idempotency.*;
 @org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named="HONBAB_DELIVERY_MYSQL_URL",matches=".+")
-@SpringBootTest(properties={"spring.config.import=optional:classpath:config/database-dev.properties","spring.datasource.url=${HONBAB_DELIVERY_MYSQL_URL}","spring.datasource.username=root","spring.datasource.password=","spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver","spring.jpa.hibernate.ddl-auto=create-drop"})
+@SpringBootTest(properties={ "spring.datasource.url=${HONBAB_DELIVERY_MYSQL_URL}","spring.datasource.username=root","spring.datasource.password=","spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver","spring.jpa.hibernate.ddl-auto=create-drop"})
 class AuditDeliveryWorkerMySqlTest {
  @MockitoBean ImmutableAuditDestination destination; @MockitoBean IdempotencyAuditGuard guard;
  @MockitoSpyBean AuditDeliveryRepository events;@Autowired AuditDeliveryWorker worker;@Autowired AuditDeliveryTransactions tx;

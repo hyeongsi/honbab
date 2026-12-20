@@ -38,7 +38,7 @@ import sihyeong.johbab.recruitment.domain.entity.Recruitment;
 import sihyeong.johbab.recruitment.infrastructure.*;
 import sihyeong.johbab.safety.*;
 
-@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"app.chat.websocket.enabled=true","spring.config.import=optional:classpath:config/database-dev.properties","spring.datasource.url=jdbc:h2:mem:chat_socket;MODE=MySQL;DB_CLOSE_DELAY=-1","spring.datasource.username=sa","spring.datasource.password=","spring.datasource.driver-class-name=org.h2.Driver","spring.jpa.hibernate.ddl-auto=create-drop","spring.jpa.properties.hibernate.jdbc.time_zone=UTC"})
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"app.chat.websocket.enabled=true", "spring.datasource.url=jdbc:h2:mem:chat_socket;MODE=MySQL;DB_CLOSE_DELAY=-1","spring.datasource.username=sa","spring.datasource.password=","spring.datasource.driver-class-name=org.h2.Driver","spring.jpa.hibernate.ddl-auto=create-drop","spring.jpa.properties.hibernate.jdbc.time_zone=UTC"})
 @Import(ChatWebSocketIntegrationTest.TestAuth.class)
 class ChatWebSocketIntegrationTest {
  @LocalServerPort int port;
@@ -135,8 +135,7 @@ class ChatWebSocketIntegrationTest {
      return new Fixture(author.getId(),user.getId(),stranger.getId(),a.getId());
    });
    try(var second=new org.springframework.boot.builder.SpringApplicationBuilder(sihyeong.johbab.JohbabApplication.class,TestAuth.class,SecondNodeGate.class).run(
-      "--server.port=0","--app.chat.websocket.enabled=true","--app.chat.websocket.poll-ms=250","--spring.config.import=optional:classpath:config/database-dev.properties",
-      "--spring.datasource.url=jdbc:h2:mem:chat_socket;MODE=MySQL;DB_CLOSE_DELAY=-1","--spring.datasource.username=sa","--spring.datasource.password=","--spring.datasource.driver-class-name=org.h2.Driver","--spring.jpa.hibernate.ddl-auto=none","--spring.jpa.properties.hibernate.jdbc.time_zone=UTC")) {
+      "--server.port=0","--app.chat.websocket.enabled=true","--app.chat.websocket.poll-ms=250", "--spring.datasource.url=jdbc:h2:mem:chat_socket;MODE=MySQL;DB_CLOSE_DELAY=-1","--spring.datasource.username=sa","--spring.datasource.password=","--spring.datasource.driver-class-name=org.h2.Driver","--spring.jpa.hibernate.ddl-auto=none","--spring.jpa.properties.hibernate.jdbc.time_zone=UTC")) {
       int nodePort=Integer.parseInt(second.getEnvironment().getProperty("local.server.port"));var url=URI.create("ws://127.0.0.1:"+nodePort+"/ws/chat/"+f.appointment());
       var listener=new Listener();var socket=HttpClient.newHttpClient().newWebSocketBuilder().header("Authorization","Bearer "+f.user()).buildAsync(url,listener).get(10,TimeUnit.SECONDS);
       assertEquals("{\"type\":\"messages_changed\"}",listener.messages.poll(5,TimeUnit.SECONDS));

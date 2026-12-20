@@ -21,7 +21,7 @@ import sihyeong.johbab.chat.application.ChatService;
 import sihyeong.johbab.chat.domain.entity.ChatMessage;
 import sihyeong.johbab.chat.infrastructure.ChatMessageRepository;
 import sihyeong.johbab.common.exception.BizException;
-@SpringBootTest(properties={"spring.config.import=optional:classpath:config/database-dev.properties","spring.datasource.url=jdbc:h2:mem:chat_api;MODE=MySQL;DB_CLOSE_DELAY=-1","spring.datasource.username=sa","spring.datasource.password=","spring.datasource.driver-class-name=org.h2.Driver","spring.jpa.hibernate.ddl-auto=create-drop","spring.jpa.properties.hibernate.jdbc.time_zone=UTC"})
+@SpringBootTest(properties={ "spring.datasource.url=jdbc:h2:mem:chat_api;MODE=MySQL;DB_CLOSE_DELAY=-1","spring.datasource.username=sa","spring.datasource.password=","spring.datasource.driver-class-name=org.h2.Driver","spring.jpa.hibernate.ddl-auto=create-drop","spring.jpa.properties.hibernate.jdbc.time_zone=UTC"})
 @Transactional
 class ChatServiceTest {
  @Autowired RecruitmentMemberRepository members; @Autowired RecruitmentAreaRepository areas; @Autowired RecruitmentRepository recruitments;

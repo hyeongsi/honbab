@@ -14,9 +14,7 @@ import sihyeong.johbab.recruitment.domain.entity.Recruitment;
 import sihyeong.johbab.member.domain.entity.Member;
 import sihyeong.johbab.member.domain.entity.MemberArea;
 
-@SpringBootTest(properties = {
-        "spring.config.import=optional:classpath:config/database-dev.properties",
-        "spring.datasource.url=jdbc:h2:mem:jpa_mapping;MODE=MySQL;DB_CLOSE_DELAY=-1",
+@SpringBootTest(properties = { "spring.datasource.url=jdbc:h2:mem:jpa_mapping;MODE=MySQL;DB_CLOSE_DELAY=-1",
         "spring.datasource.username=sa",
         "spring.datasource.password=",
         "spring.datasource.driver-class-name=org.h2.Driver",

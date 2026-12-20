@@ -6,7 +6,7 @@ import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 @org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named="HONBAB_ALERT_MYSQL_URL",matches=".+")
-@SpringBootTest(properties={"spring.config.import=optional:classpath:config/database-dev.properties","spring.datasource.url=${HONBAB_ALERT_MYSQL_URL}","spring.datasource.username=root","spring.datasource.password=","spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver","spring.jpa.hibernate.ddl-auto=validate"})
+@SpringBootTest(properties={ "spring.datasource.url=${HONBAB_ALERT_MYSQL_URL}","spring.datasource.username=root","spring.datasource.password=","spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver","spring.jpa.hibernate.ddl-auto=validate"})
 class AuditDeliveryAlertTransactionsMySqlTest {
  @Autowired AuditDeliveryAlertRepository alerts;@Autowired AuditDeliveryAlertTransactions tx;
  @BeforeEach void setup(){alerts.deleteAll();alerts.saveAndFlush(new AuditDeliveryAlert("DELIVERY",LocalDateTime.now(ZoneOffset.UTC)));}

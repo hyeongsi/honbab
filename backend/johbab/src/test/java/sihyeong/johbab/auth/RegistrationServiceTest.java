@@ -10,9 +10,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import sihyeong.johbab.common.exception.BizException;
 import sihyeong.johbab.recruitment.infrastructure.RecruitmentMemberRepository;
 
-@SpringBootTest(properties = {
- "spring.config.import=optional:classpath:config/database-dev.properties",
- "spring.datasource.url=jdbc:h2:mem:registration_test;MODE=MySQL;DB_CLOSE_DELAY=-1",
+@SpringBootTest(properties = { "spring.datasource.url=jdbc:h2:mem:registration_test;MODE=MySQL;DB_CLOSE_DELAY=-1",
  "spring.datasource.username=sa", "spring.datasource.password=",
  "spring.datasource.driver-class-name=org.h2.Driver", "spring.jpa.hibernate.ddl-auto=create-drop"
 })
