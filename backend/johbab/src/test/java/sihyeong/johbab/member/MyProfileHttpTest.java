@@ -23,9 +23,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import sihyeong.johbab.member.domain.entity.Member;
 import sihyeong.johbab.recruitment.infrastructure.RecruitmentMemberRepository;
 
-@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT, properties={
- "spring.config.import=optional:classpath:config/database-dev.properties",
- "spring.datasource.url=jdbc:h2:mem:profile_http;MODE=MySQL;DB_CLOSE_DELAY=-1",
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT, properties={ "spring.datasource.url=jdbc:h2:mem:profile_http;MODE=MySQL;DB_CLOSE_DELAY=-1",
  "spring.datasource.username=sa", "spring.datasource.password=", "spring.datasource.driver-class-name=org.h2.Driver",
  "spring.jpa.hibernate.ddl-auto=create-drop"})
 @Import(MyProfileHttpTest.TestAuth.class)

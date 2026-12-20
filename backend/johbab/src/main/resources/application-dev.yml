@@ -1,10 +1,4 @@
 spring:
-  config:
-    import: "classpath:config/database-dev.properties"
-
-  datasource:
-    driver-class-name: ${spring.datasource.driver}
-
   jpa:
     hibernate:
       ddl-auto: update

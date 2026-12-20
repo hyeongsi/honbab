@@ -2,12 +2,6 @@ spring:
   application:
     name: johbab
 
-  config:
-    import: "classpath:config/database.properties"
-
-  datasource:
-    driver-class-name: ${spring.datasource.driver}
-
   jpa:
     hibernate:
       ddl-auto: update

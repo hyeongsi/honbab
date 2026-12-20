@@ -22,7 +22,7 @@ import sihyeong.johbab.recruitment.domain.entity.Recruitment;
 import sihyeong.johbab.recruitment.infrastructure.*;
 
 @EnabledIfEnvironmentVariable(named="HONBAB_RECOVERY_MYSQL_URL",matches=".+")
-@SpringBootTest(properties={"spring.config.import=optional:classpath:config/database-dev.properties","spring.datasource.url=${HONBAB_RECOVERY_MYSQL_URL}","spring.datasource.username=root","spring.datasource.password=","spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver","spring.jpa.hibernate.ddl-auto=create-drop","spring.jpa.properties.hibernate.jdbc.time_zone=UTC","spring.datasource.hikari.connection-timeout=5000"})
+@SpringBootTest(properties={ "spring.datasource.url=${HONBAB_RECOVERY_MYSQL_URL}","spring.datasource.username=root","spring.datasource.password=","spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver","spring.jpa.hibernate.ddl-auto=create-drop","spring.jpa.properties.hibernate.jdbc.time_zone=UTC","spring.datasource.hikari.connection-timeout=5000"})
 class ChatMySqlRecoveryTest {
  @org.springframework.test.context.bean.override.mockito.MockitoBean RecruitmentSafetyGate gate;
  @Autowired PlatformTransactionManager manager; @Autowired JdbcTemplate jdbc; @Autowired ChatService chat;

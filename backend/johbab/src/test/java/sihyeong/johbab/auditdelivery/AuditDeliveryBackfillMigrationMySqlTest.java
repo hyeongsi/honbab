@@ -7,7 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @EnabledIfEnvironmentVariable(named="HONBAB_BACKFILL_MYSQL_URL",matches=".+")
-@SpringBootTest(properties={"spring.config.import=optional:classpath:config/database-dev.properties","spring.datasource.url=${HONBAB_BACKFILL_MYSQL_URL}","spring.datasource.username=root","spring.datasource.password=","spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver","spring.jpa.hibernate.ddl-auto=validate"})
+@SpringBootTest(properties={ "spring.datasource.url=${HONBAB_BACKFILL_MYSQL_URL}","spring.datasource.username=root","spring.datasource.password=","spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver","spring.jpa.hibernate.ddl-auto=validate"})
 class AuditDeliveryBackfillMigrationMySqlTest {
  @MockitoBean ImmutableAuditDestination destination;
  @Autowired AuditDeliveryWorker worker;@Autowired AuditDeliveryRepository events;

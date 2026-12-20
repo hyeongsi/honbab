@@ -25,7 +25,7 @@ import sihyeong.johbab.chat.infrastructure.ChatMessageRepository;
 import sihyeong.johbab.idempotency.IdempotencyExecutor;
 import sihyeong.johbab.common.exception.BizException;
 @EnabledIfEnvironmentVariable(named="HONBAB_TEST_MYSQL_URL",matches=".+")
-@SpringBootTest(properties={"spring.config.import=optional:classpath:config/database-dev.properties","spring.datasource.url=${HONBAB_TEST_MYSQL_URL}","spring.datasource.username=root","spring.datasource.password=","spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver","spring.jpa.hibernate.ddl-auto=create-drop","spring.jpa.properties.hibernate.jdbc.time_zone=UTC"})
+@SpringBootTest(properties={ "spring.datasource.url=${HONBAB_TEST_MYSQL_URL}","spring.datasource.username=root","spring.datasource.password=","spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver","spring.jpa.hibernate.ddl-auto=create-drop","spring.jpa.properties.hibernate.jdbc.time_zone=UTC"})
 class ChatMySqlConcurrencyTest {
  @org.springframework.test.context.bean.override.mockito.MockitoBean RecruitmentSafetyGate testGate;
  @Autowired sihyeong.johbab.appointment.application.MyAppointmentService appointmentList;

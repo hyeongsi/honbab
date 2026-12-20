@@ -26,7 +26,7 @@ import org.springframework.security.web.authentication.AnonymousAuthenticationFi
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import sihyeong.johbab.member.domain.entity.Member;
 import sihyeong.johbab.recruitment.infrastructure.RecruitmentMemberRepository;
-@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"spring.config.import=optional:classpath:config/database-dev.properties","spring.datasource.url=jdbc:h2:mem:idem_batch;MODE=MySQL;DB_CLOSE_DELAY=-1","spring.datasource.username=sa","spring.datasource.password=","spring.datasource.driver-class-name=org.h2.Driver","spring.jpa.hibernate.ddl-auto=create-drop","app.idempotency.redaction.enabled=true","app.idempotency.redaction.operator-member-ids=100","app.idempotency.redaction.retention-days=1"})
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={ "spring.datasource.url=jdbc:h2:mem:idem_batch;MODE=MySQL;DB_CLOSE_DELAY=-1","spring.datasource.username=sa","spring.datasource.password=","spring.datasource.driver-class-name=org.h2.Driver","spring.jpa.hibernate.ddl-auto=create-drop","app.idempotency.redaction.enabled=true","app.idempotency.redaction.operator-member-ids=100","app.idempotency.redaction.retention-days=1"})
 @Import(IdempotencyRedactionBatchTest.TestAuth.class)
 class IdempotencyRedactionBatchTest {
  @LocalServerPort int port; @Autowired JdbcTemplate jdbc; @Autowired RecruitmentMemberRepository members; @Autowired IdempotencyRepository records;

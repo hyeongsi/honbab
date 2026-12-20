@@ -18,9 +18,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import sihyeong.johbab.common.file.service.LocalFileService;
 import sihyeong.johbab.common.file.repository.StoredFileRepository;
 
-@SpringBootTest(properties = {
-        "spring.config.import=optional:classpath:config/database-dev.properties",
-        "spring.datasource.url=jdbc:h2:mem:upload_test;MODE=MySQL;DB_CLOSE_DELAY=-1",
+@SpringBootTest(properties = { "spring.datasource.url=jdbc:h2:mem:upload_test;MODE=MySQL;DB_CLOSE_DELAY=-1",
         "spring.datasource.username=sa", "spring.datasource.password=",
         "spring.datasource.driver-class-name=org.h2.Driver", "spring.jpa.hibernate.ddl-auto=create-drop",
         "app.file.local.enabled=true"

@@ -14,7 +14,7 @@ class DataSourceConfigurationTest {
     private String password;
 
     @Test
-    void loadsPasswordFromImportedPropertiesUnderDevProfile() {
+    void loadsTestDataSourceConfigurationUnderDevProfile() {
         assertEquals("test-password", password);
     }
 }

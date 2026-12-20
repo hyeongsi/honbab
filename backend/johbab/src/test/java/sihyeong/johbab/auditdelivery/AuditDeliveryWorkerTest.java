@@ -12,7 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import sihyeong.johbab.idempotency.*;
-@SpringBootTest(properties={"spring.config.import=optional:classpath:config/database-dev.properties","spring.datasource.url=jdbc:h2:mem:audit_delivery;MODE=MySQL;DB_CLOSE_DELAY=-1","spring.datasource.username=sa","spring.datasource.password=","spring.datasource.driver-class-name=org.h2.Driver","spring.jpa.hibernate.ddl-auto=create-drop"})
+@SpringBootTest(properties={ "spring.datasource.url=jdbc:h2:mem:audit_delivery;MODE=MySQL;DB_CLOSE_DELAY=-1","spring.datasource.username=sa","spring.datasource.password=","spring.datasource.driver-class-name=org.h2.Driver","spring.jpa.hibernate.ddl-auto=create-drop"})
 class AuditDeliveryWorkerTest {
  @MockitoBean ImmutableAuditDestination destination; @MockitoBean IdempotencyAuditGuard guard;
  @MockitoSpyBean AuditDeliveryRepository events;@Autowired AuditDeliveryWorker worker;@Autowired AuditDeliveryTransactions tx;

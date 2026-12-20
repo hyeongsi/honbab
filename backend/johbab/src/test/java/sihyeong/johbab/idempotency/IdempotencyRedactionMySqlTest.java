@@ -27,7 +27,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import sihyeong.johbab.member.domain.entity.Member;
 import sihyeong.johbab.recruitment.infrastructure.RecruitmentMemberRepository;
 @org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable(named="HONBAB_IDEMPOTENCY_MYSQL_URL",matches=".+")
-@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={"spring.config.import=optional:classpath:config/database-dev.properties","spring.datasource.url=${HONBAB_IDEMPOTENCY_MYSQL_URL}","spring.datasource.username=root","spring.datasource.password=","spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver","spring.jpa.hibernate.ddl-auto=create-drop","app.idempotency.redaction.enabled=true","app.idempotency.redaction.operator-member-ids=100","app.idempotency.redaction.retention-days=1"})
+@SpringBootTest(webEnvironment=SpringBootTest.WebEnvironment.RANDOM_PORT,properties={ "spring.datasource.url=${HONBAB_IDEMPOTENCY_MYSQL_URL}","spring.datasource.username=root","spring.datasource.password=","spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver","spring.jpa.hibernate.ddl-auto=create-drop","app.idempotency.redaction.enabled=true","app.idempotency.redaction.operator-member-ids=100","app.idempotency.redaction.retention-days=1"})
 @Import(IdempotencyRedactionMySqlTest.TestAuth.class)
 class IdempotencyRedactionMySqlTest {
  @LocalServerPort int port; @Autowired JdbcTemplate jdbc; @Autowired RecruitmentMemberRepository members; @Autowired IdempotencyRepository records;
