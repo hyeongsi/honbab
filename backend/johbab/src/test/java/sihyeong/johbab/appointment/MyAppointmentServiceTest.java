@@ -24,7 +24,7 @@ import sihyeong.johbab.safety.MemberBlockRepository;
 class MyAppointmentServiceTest {
  @MockitoBean RecruitmentSafetyGate gate;
  @Autowired PlatformTransactionManager manager; @Autowired jakarta.persistence.EntityManager em;
- @Autowired MyAppointmentService service; @Autowired RecruitmentMemberRepository members; @Autowired RecruitmentAreaRepository areas;
+ @Autowired sihyeong.johbab.appointment.application.AppointmentConflictService conflicts; @Autowired MyAppointmentService service; @Autowired RecruitmentMemberRepository members; @Autowired RecruitmentAreaRepository areas;
  @Autowired RecruitmentRepository recruitments; @Autowired AppointmentRepository appointments; @Autowired AppointmentMemberRepository participants; @Autowired MemberBlockRepository blocks; @Autowired sihyeong.johbab.matching.infrastructure.MealOfferRepository offers; @Autowired sihyeong.johbab.safety.MemberRestrictionRepository restrictions;
  record F(long author,long user,long stranger,long first,long second,long departed,long legacy) {}
  private F fixture(){
@@ -74,4 +74,20 @@ class MyAppointmentServiceTest {
   assertTrue(ids.contains(Long.toString(f.second())));assertFalse(ids.contains(Long.toString(f.first())));
   assertEquals("CANCELLED",page.items().stream().filter(i->i.appointmentId().equals(Long.toString(f.second()))).findFirst().orElseThrow().status());
  }
+
+ @Test void conflictQueryIsPrivateAndUsesHalfOpenIntervals(){
+  var f=fixture();var from=java.time.OffsetDateTime.now(ZoneOffset.UTC).plusDays(9);var to=from.plusDays(3);
+  var page=conflicts.find(f.user(),from,to,null,1,null);
+  assertEquals(1,page.items().size());assertNotNull(page.nextCursor());
+  assertEquals(Long.toString(f.second()),page.items().getFirst().appointmentId());
+  assertEquals(Long.toString(f.first()),conflicts.find(f.user(),from,to,null,1,page.nextCursor()).items().getFirst().appointmentId());
+  assertTrue(conflicts.find(f.stranger(),from,to,null,30,null).items().isEmpty());
+  assertThrows(BizException.class,()->conflicts.find(f.stranger(),from,to,null,1,page.nextCursor()));
+  assertThrows(BizException.class,()->conflicts.find(f.user(),from,to.plusSeconds(1),null,1,page.nextCursor()));
+  assertThrows(BizException.class,()->conflicts.find(f.user(),from,to,f.legacy(),30,null));
+  assertThrows(BizException.class,()->conflicts.find(f.user(),to,from,null,30,null));
+  var only=conflicts.find(f.user(),from,to,f.second(),30,null);assertEquals(1,only.items().size());
+  var end=only.items().getFirst().endAt();assertTrue(conflicts.find(f.user(),end,end.plusMinutes(1),f.second(),30,null).items().isEmpty());
+ }
+
 }
