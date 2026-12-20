@@ -3,7 +3,7 @@ spring:
     name: johbab
 
   config:
-    import: "classpath:config/database-dev.properties"
+    import: "classpath:config/database.properties"
 
   datasource:
     driver-class-name: ${spring.datasource.driver}

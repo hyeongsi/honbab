@@ -8,7 +8,15 @@ import sihyeong.johbab.common.response.code.CommonErrorCode;
 public class RecruitmentAccessPolicy {
     private final MemberBlockRepository blocks;
     private final MemberRestrictionRepository restrictions;
-    public RecruitmentAccessPolicy(MemberBlockRepository blocks, MemberRestrictionRepository restrictions) {this.blocks=blocks;this.restrictions=restrictions;}
+    private final sihyeong.johbab.recruitment.infrastructure.RecruitmentMemberAreaRepository areas;
+    public RecruitmentAccessPolicy(MemberBlockRepository blocks, MemberRestrictionRepository restrictions, sihyeong.johbab.recruitment.infrastructure.RecruitmentMemberAreaRepository areas) {this.blocks=blocks;this.restrictions=restrictions;this.areas=areas;}
+    public void requireSelectedArea(long member,long area) {
+        if(areas.existsByMemberIdAndAreaIdAndPrimaryAreaFalse(member,area)) return;
+        if(areas.existsByMemberIdAndAreaIdAndPrimaryAreaTrueAndAreaVerifiedAtAfter(member,area,LocalDateTime.now(ZoneOffset.UTC).minusDays(90))) return;
+        // Unregistered/current-location/adjacent areas need server-verifiable evidence not yet available.
+        if(!areas.existsByMemberIdAndAreaId(member,area)) throw new BizException(CommonErrorCode.SERVICE_UNAVAILABLE);
+        throw new BizException(CommonErrorCode.FORBIDDEN);
+    }
     public void requireActive(long member) {
         if(restrictions.isEffective(member,LocalDateTime.now(ZoneOffset.UTC))) throw new BizException(CommonErrorCode.FORBIDDEN);
     }

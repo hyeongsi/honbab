@@ -31,6 +31,8 @@ class RecruitmentServiceTest {
     RecruitmentService service;
     @BeforeEach void setup() {
         gate=mock(RecruitmentSafetyGate.class);
+        when(recruitments.findAuthorId(anyLong())).thenReturn(Optional.of(1L));
+        when(members.findLocked(anyLong())).thenReturn(Optional.of(mock(Member.class)));
         when(idempotency.execute(anyLong(),anyString(),anyString(),anyString(),any(),any(),any())).thenAnswer(invocation -> ((Supplier<?>) invocation.getArgument(4)).get());
         service=new RecruitmentService(gate,recruitments,revisions,applications,members,areas,memberAreas,idempotency,access);
     }
@@ -72,6 +74,27 @@ class RecruitmentServiceTest {
         var terms=new MealTerms(start,start.minusMinutes(1),"한식");
         assertThrows(BizException.class,()->service.create(1,"key",new CreateRequest("점심",terms,1L,2,null,null)));
         verifyNoInteractions(recruitments,revisions,applications,members,areas,memberAreas);
+    }
+    @Test void restrictedMemberCannotCreateRecruitment() {
+        when(members.findById(1L)).thenReturn(Optional.of(mock(Member.class)));
+        doThrow(new BizException(sihyeong.johbab.common.response.code.CommonErrorCode.FORBIDDEN)).when(access).requireActive(1L);
+        var start=OffsetDateTime.now().plusDays(1);
+        var terms=new MealTerms(start,start.plusHours(1),"한식");
+        assertEquals(403,assertThrows(BizException.class,()->service.create(1,"key",new CreateRequest("점심",terms,3L,2,null,null))).getErrorCode().getStatus().value());
+        verify(recruitments,never()).save(any());
+    }
+    @Test void createRequiresCurrentPrimaryVerificationAndRegisteredRecruitmentArea() {
+        var member=mock(Member.class); var area=mock(sihyeong.johbab.area.domain.entity.Area.class);
+        when(members.findById(1L)).thenReturn(Optional.of(member));
+        when(areas.findById(3L)).thenReturn(Optional.of(area)); when(area.getId()).thenReturn(3L);
+        var start=OffsetDateTime.now().plusDays(1);
+        var request=new CreateRequest("점심",new MealTerms(start,start.plusHours(1),"한식"),3L,2,null,null);
+        when(memberAreas.existsByMemberIdAndPrimaryAreaTrueAndAreaVerifiedAtAfter(eq(1L),any())).thenReturn(false);
+        assertEquals(403,assertThrows(BizException.class,()->service.create(1,"expired",request)).getErrorCode().getStatus().value());
+        when(memberAreas.existsByMemberIdAndPrimaryAreaTrueAndAreaVerifiedAtAfter(eq(1L),any())).thenReturn(true);
+        when(memberAreas.existsByMemberIdAndAreaId(1L,3L)).thenReturn(false);
+        assertEquals(403,assertThrows(BizException.class,()->service.create(1,"unregistered",request)).getErrorCode().getStatus().value());
+        verify(recruitments,never()).save(any());
     }
     @Test void validCreateSavesRecruitmentAndFirstRevision() {
         var member=mock(Member.class); var area=mock(sihyeong.johbab.area.domain.entity.Area.class);

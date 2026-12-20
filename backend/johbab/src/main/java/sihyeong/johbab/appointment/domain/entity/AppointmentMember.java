@@ -52,6 +52,11 @@ public class AppointmentMember extends AuditableEntity {
     private LocalDateTime leftMealEnd;
     @Column(name="`LEFT_FOOD_NM`",length=200) @Comment("참여 취소 당시 음식")
     private String leftFood;
+    public void cancelParticipationForTerms(LocalDateTime now) {
+        if(leftAt!=null) throw new IllegalStateException("Participant already left");
+        if(now.isBefore(joinedAt)) throw new IllegalStateException("Invalid cancellation time");
+        leftAt=now;reportBasisMealStart=appointment.getMealStart();leftMealEnd=appointment.getMealEnd();leftFood=appointment.getFood();
+    }
     public void cancelParticipationForRestriction(LocalDateTime now,LocalDateTime restrictionStart) {
         if(leftAt!=null) return;
         if(now.isBefore(joinedAt)) throw new IllegalStateException("종료 시각이 참여 시각보다 빠릅니다.");

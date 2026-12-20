@@ -43,7 +43,7 @@ class MyAppointmentHttpTest {
  @Autowired PlatformTransactionManager manager; @Autowired RecruitmentMemberRepository members; @Autowired RecruitmentAreaRepository areas; @Autowired RecruitmentRepository recruitments; @Autowired AppointmentRepository appointments; @Autowired AppointmentMemberRepository participants;
  @TestConfiguration static class TestAuth {
   @Bean @Order(0) SecurityFilterChain testChain(HttpSecurity http)throws Exception {
-   return http.securityMatcher("/api/v1/me/appointments").csrf(c->c.disable()).authorizeHttpRequests(a->a.anyRequest().authenticated()).addFilterBefore(new OncePerRequestFilter(){
+   return http.securityMatcher("/api/v1/me/appointments", "/api/v1/me/appointments/**").csrf(c->c.disable()).authorizeHttpRequests(a->a.anyRequest().authenticated()).addFilterBefore(new OncePerRequestFilter(){
     @Override protected void doFilterInternal(HttpServletRequest req,HttpServletResponse res,FilterChain chain)throws java.io.IOException,jakarta.servlet.ServletException{
      var h=req.getHeader("Authorization");if(h!=null && h.matches("Bearer [0-9]+")){var id=h.substring(7);var token=Jwt.withTokenValue("test").header("alg","none").subject(id).issuedAt(Instant.now()).expiresAt(Instant.now().plusSeconds(120)).build();SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(token,List.of(),id));}chain.doFilter(req,res);
     }
@@ -69,4 +69,15 @@ class MyAppointmentHttpTest {
   var env=builder.environment();env.put("HONBAB_CONTRACT_URL","http://127.0.0.1:"+port);env.put("HONBAB_CONTRACT_ACTOR",Long.toString(f.member()));env.put("HONBAB_CONTRACT_APPOINTMENT",Long.toString(f.appointment()));
   var process=builder.start();assertTrue(process.waitFor(30,TimeUnit.SECONDS),"frontend contract test timeout");var output=new String(process.getInputStream().readAllBytes(),java.nio.charset.StandardCharsets.UTF_8);assertEquals(0,process.exitValue(),output);assertTrue(output.contains("pass 1"),output);
  }
+
+ @Test void conflictHttpRequiresAuthenticationAndReturnsOwnData() throws Exception {
+  var f=fixture();var client=HttpClient.newHttpClient();
+  var start=java.net.URLEncoder.encode(OffsetDateTime.now(ZoneOffset.UTC).toString(),java.nio.charset.StandardCharsets.UTF_8);
+  var end=java.net.URLEncoder.encode(OffsetDateTime.now(ZoneOffset.UTC).plusDays(2).toString(),java.nio.charset.StandardCharsets.UTF_8);
+  var uri=URI.create("http://127.0.0.1:"+port+"/api/v1/me/appointments/conflicts?startAt="+start+"&endAt="+end);
+  assertEquals(401,client.send(HttpRequest.newBuilder(uri).GET().build(),HttpResponse.BodyHandlers.ofString()).statusCode());
+  var response=client.send(HttpRequest.newBuilder(uri).header("Authorization","Bearer "+f.member()).GET().build(),HttpResponse.BodyHandlers.ofString());
+  assertEquals(200,response.statusCode(),response.body());assertTrue(response.body().contains("\"appointmentId\":\""+f.appointment()+"\""));assertFalse(response.body().contains("meetingPlace"));
+ }
+
 }

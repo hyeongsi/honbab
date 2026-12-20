@@ -10,20 +10,43 @@ import org.springframework.security.oauth2.jwt.*;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.SecurityFilterChain;
 import java.util.List;
+import org.springframework.core.annotation.Order;
 
 @Configuration
 public class ApiSecurityConfiguration {
     @Bean
+    @Order(1)
+    SecurityFilterChain registrationSecurity(HttpSecurity http, SecurityAuthenticationEntryPoint authenticationEntryPoint,
+            @Value("${app.auth.issuer-uri:}") String issuer,
+            @Value("${app.auth.audience:}") String audience,
+            @Value("${app.auth.cognito-client-id:}") String clientId) throws Exception {
+        http.securityMatcher("/api/v1/auth/registration")
+            .exceptionHandling(errors -> errors.authenticationEntryPoint(authenticationEntryPoint))
+            .csrf(csrf -> csrf.disable())
+            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        if (issuer.isBlank() || audience.isBlank() || clientId.isBlank()) {
+            http.authorizeHttpRequests(auth -> auth.anyRequest().denyAll());
+        } else {
+            http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
+                .oauth2ResourceServer(resource -> resource.authenticationEntryPoint(authenticationEntryPoint)
+                    .jwt(jwt -> jwt.decoder(cognitoDecoder(issuer, audience, clientId))));
+        }
+        return http.build();
+    }
+
+    @Bean
+    @Order(2)
     SecurityFilterChain apiSecurity(HttpSecurity http, ExternalIdentityRepository identities, SecurityAuthenticationEntryPoint authenticationEntryPoint,
             @Value("${app.auth.issuer-uri:}") String issuer,
-            @Value("${app.auth.audience:}") String audience) throws Exception {
+            @Value("${app.auth.audience:}") String audience,
+            @Value("${app.auth.cognito-client-id:}") String clientId) throws Exception {
         http.exceptionHandling(errors -> errors.authenticationEntryPoint(authenticationEntryPoint))
             .csrf(csrf -> csrf.disable())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
-        if (issuer.isBlank() || audience.isBlank()) {
+        if (issuer.isBlank() || audience.isBlank() || clientId.isBlank()) {
             http.authorizeHttpRequests(auth -> auth.anyRequest().denyAll());
         } else {
-            JwtDecoder decoder = decoder(issuer, audience);
+            JwtDecoder decoder = cognitoDecoder(issuer, audience, clientId);
             http.authorizeHttpRequests(auth -> auth.anyRequest().authenticated())
                 .oauth2ResourceServer(resource -> resource.authenticationEntryPoint(authenticationEntryPoint).jwt(jwt -> jwt.decoder(decoder).jwtAuthenticationConverter(token -> {
                     String iss = token.getClaimAsString("iss");
@@ -34,6 +57,19 @@ public class ApiSecurityConfiguration {
                 })));
         }
         return http.build();
+    }
+    static JwtDecoder cognitoDecoder(String issuer, String audience, String clientId) {
+        var decoder = NimbusJwtDecoder.withIssuerLocation(issuer).build();
+        decoder.setJwtValidator(cognitoValidators(issuer, audience, clientId));
+        return decoder;
+    }
+    static OAuth2TokenValidator<Jwt> cognitoValidators(String issuer, String audience, String clientId) {
+        OAuth2TokenValidator<Jwt> usage = token ->
+            token.getExpiresAt() != null && token.getSubject() != null && !token.getSubject().isBlank()
+                && "access".equals(token.getClaimAsString("token_use")) && clientId.equals(token.getClaimAsString("client_id"))
+                ? OAuth2TokenValidatorResult.success()
+                : OAuth2TokenValidatorResult.failure(new OAuth2Error("invalid_token", "Invalid token usage or client", null));
+        return new DelegatingOAuth2TokenValidator<>(validators(issuer, audience), usage);
     }
     static JwtDecoder decoder(String issuer, String audience) {
         var decoder = NimbusJwtDecoder.withIssuerLocation(issuer).build();

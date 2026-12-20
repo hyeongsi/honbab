@@ -33,12 +33,16 @@ public class RecruitmentApprovalService {
         gate.requireReady(actor,"APPROVE_APPLICATION",key);
         long applicantId=applications.findApplicantId(applicationId,recruitmentId).orElseThrow(()->new BizException(CommonErrorCode.NOT_FOUND));
         if(actor==applicantId) throw new BizException(CommonErrorCode.STATE_CHANGED);
-        members.findLocked(Math.min(actor,applicantId)).orElseThrow(()->new BizException(CommonErrorCode.NOT_FOUND));
-        members.findLocked(Math.max(actor,applicantId)).orElseThrow(()->new BizException(CommonErrorCode.NOT_FOUND));
+        var observedParticipants = new java.util.HashSet<>(participants.activeMemberIds(recruitmentId));
+        var lockIds = new java.util.TreeSet<Long>(observedParticipants);
+        lockIds.add(actor);
+        lockIds.add(applicantId);
+        for (long memberId : lockIds)
+            members.findLocked(memberId).orElseThrow(()->new BizException(CommonErrorCode.NOT_FOUND));
         return idempotency.execute(actor,"APPROVE_APPLICATION",key,IdempotencyExecutor.fingerprint(recruitmentId,applicationId),
-            () -> approveOnce(actor,recruitmentId,applicationId), a -> a.applicationId()+"|"+a.status()+"|"+a.appointmentId(), encoded -> {var v=encoded.split("\\|",-1);return new Approval(v[0],v[1],v[2]);});
+            () -> approveOnce(actor,recruitmentId,applicationId,observedParticipants), a -> a.applicationId()+"|"+a.status()+"|"+a.appointmentId(), encoded -> {var v=encoded.split("\\|",-1);return new Approval(v[0],v[1],v[2]);});
     }
-    private Approval approveOnce(long actor,long recruitmentId,long applicationId) {
+    private Approval approveOnce(long actor,long recruitmentId,long applicationId,java.util.Set<Long> observedParticipants) {
         var r=recruitments.findLocked(recruitmentId).orElseThrow(()->new BizException(CommonErrorCode.NOT_FOUND));
         if(!r.getAuthor().getId().equals(actor)) throw new BizException(CommonErrorCode.NOT_FOUND);
         var a=applications.findLocked(applicationId).orElseThrow(()->new BizException(CommonErrorCode.NOT_FOUND));
@@ -50,6 +54,8 @@ public class RecruitmentApprovalService {
         var applicant=members.findLocked(applicantId).orElseThrow(()->new BizException(CommonErrorCode.NOT_FOUND));
         access.requireInteraction(actor,applicantId);
         var active=participants.activeMembers(recruitmentId);
+        var currentParticipants = active.stream().map(m -> m.getMember().getId()).collect(java.util.stream.Collectors.toSet());
+        if (!currentParticipants.equals(observedParticipants)) throw new BizException(CommonErrorCode.STATE_CHANGED);
         long confirmed=active.isEmpty()?1:active.size();
         if(confirmed>=r.getParticipantCapacity()) throw new BizException(CommonErrorCode.STATE_CHANGED);
         for(var current:active) {

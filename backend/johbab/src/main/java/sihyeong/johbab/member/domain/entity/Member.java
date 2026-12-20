@@ -38,4 +38,10 @@ public class Member extends AuditableEntity {
     @Column(name = "`DISCOVERY_ENABLED_YN`", nullable = false)
     @Comment("사람 찾기 노출 여부")
     private boolean discoveryEnabled;
+
+    public void updateProfile(String nickname, String introduction, String actor) {
+        this.nickname = nickname;
+        this.introduction = introduction;
+        recordUpdatedBy(actor);
+    }
 }
