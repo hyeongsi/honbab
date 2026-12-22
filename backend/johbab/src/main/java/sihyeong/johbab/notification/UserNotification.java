@@ -23,7 +23,7 @@ public class UserNotification {
     private LocalDateTime createdAt;
     @Column(name="`READ_AT_DTM`") @Comment("읽음 시각")
     private LocalDateTime readAt;
-    public enum Kind { CHANGE_PROPOSED, CHANGE_REMINDER, CHANGE_RESULT, CHANGE_WITHDRAWN }
+    public enum Kind { CHANGE_PROPOSED, CHANGE_REMINDER, CHANGE_RESULT, CHANGE_WITHDRAWN, OFFER_CHANGE_PROPOSED, OFFER_CHANGE_RESULT, OFFER_CHANGE_WITHDRAWN }
     protected UserNotification(){}
     public UserNotification(sihyeong.johbab.member.domain.entity.Member member,String eventKey,Kind kind,long resourceId,LocalDateTime now){
         this.member=member;this.eventKey=eventKey;this.kind=kind;this.resourceId=resourceId;this.createdAt=now;

@@ -8,6 +8,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import sihyeong.johbab.appointment.domain.entity.AppointmentMember;
 public interface AppointmentMemberRepository extends JpaRepository<AppointmentMember,Long> {
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select m from AppointmentMember m where m.member.id=:member and m.leftAt is null and m.appointment.status=sihyeong.johbab.appointment.domain.entity.Appointment.Status.CONFIRMED and m.appointment.id<>:appointment and m.appointment.mealStart<:end and m.appointment.mealEnd>:start")
+    List<AppointmentMember> conflictsExcept(@Param("member") long member,@Param("appointment") long appointment,@Param("start") LocalDateTime start,@Param("end") LocalDateTime end);
     @Query("select m from AppointmentMember m join fetch m.appointment a where m.member.id=:member and m.leftAt is null and a.status=sihyeong.johbab.appointment.domain.entity.Appointment.Status.CONFIRMED and a.mealStart<:end and a.mealEnd>:start and (:exclude is null or a.id<>:exclude) and a.id<:before order by a.id desc")
     List<AppointmentMember> ownConflicts(@Param("member") long member,@Param("start") LocalDateTime start,@Param("end") LocalDateTime end,@Param("exclude") Long exclude,@Param("before") long before,org.springframework.data.domain.Pageable pageable);
     @Query("select count(m)>0 from AppointmentMember m where m.member.id=:member and m.leftAt is null and m.appointment.id=:appointment and m.appointment.status=sihyeong.johbab.appointment.domain.entity.Appointment.Status.CONFIRMED")
