@@ -36,4 +36,13 @@ public class GlobalExceptionHandler {
             .body(ApiResponse.fail(CommonErrorCode.BAD_REQUEST));
     }
 
+    @ExceptionHandler({org.springframework.transaction.TransactionException.class,
+            org.springframework.dao.DataAccessResourceFailureException.class})
+    public ResponseEntity<ApiResponse<Void>> handleDatabaseUnavailable(RuntimeException e) {
+        // Do not classify a database failure as an authentication failure or log request data.
+        log.error("event=DATABASE_TRANSACTION_UNAVAILABLE");
+        return ResponseEntity.status(CommonErrorCode.SERVICE_UNAVAILABLE.getStatus())
+            .body(ApiResponse.fail(CommonErrorCode.SERVICE_UNAVAILABLE));
+    }
+
 }
