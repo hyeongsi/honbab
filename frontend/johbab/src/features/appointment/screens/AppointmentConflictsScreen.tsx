@@ -4,32 +4,37 @@ import { AppText, Button, Card } from '../../../common/components';
 import { Subscreen } from '../../../common/components/Subscreen';
 import { semantic } from '../../../common/theme/tokens';
 import { fetchAppointmentConflicts, type AppointmentConflict } from '../api/conflicts';
-import { useAppointmentSession } from '../api/AppointmentSession';
+import { useChatSession } from '../../chat/realtime/ChatSessionContext';
+import { tokenFor } from '../../chat/realtime/chatTransport';
 
 export default function AppointmentConflictsScreen() {
   const { startAt, endAt, excludeAppointmentId } = useLocalSearchParams<{ startAt?: string; endAt?: string; excludeAppointmentId?: string }>();
-  const session = useAppointmentSession();
+  const session = useChatSession();
   const [items, setItems] = useState<AppointmentConflict[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [status, setStatus] = useState<'unavailable' | 'loading' | 'ready' | 'error'>('unavailable');
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
-    if (!session || !startAt || !endAt) { setStatus('unavailable'); return; }
-    const start = new Date(startAt.replace(' ', 'T'));
-    const end = new Date(endAt.replace(' ', 'T'));
-    if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) { setStatus('error'); return; }
     const abort = new AbortController();
-    setStatus('loading'); setItems([]); setCursor(null);
-    fetchAppointmentConflicts({ ...session, startAt: start.toISOString(), endAt: end.toISOString(), excludeAppointmentId, signal: abort.signal })
-      .then(page => { setItems(page.items); setCursor(page.nextCursor); setStatus('ready'); })
-      .catch(() => { if (!abort.signal.aborted) setStatus('error'); });
+    queueMicrotask(() => {
+      if (abort.signal.aborted) return;
+      if (!session || !startAt || !endAt) { setStatus('unavailable'); return; }
+      const start = new Date(startAt.replace(' ', 'T'));
+      const end = new Date(endAt.replace(' ', 'T'));
+      if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) { setStatus('error'); return; }
+      setStatus('loading'); setItems([]); setCursor(null);
+      tokenFor(session).then(accessToken => fetchAppointmentConflicts({ baseUrl: session.apiBaseUrl, accessToken, startAt: start.toISOString(), endAt: end.toISOString(), excludeAppointmentId, signal: abort.signal }))
+        .then(page => { if (!abort.signal.aborted) { setItems(page.items); setCursor(page.nextCursor); setStatus('ready'); } })
+        .catch(() => { if (!abort.signal.aborted) setStatus('error'); });
+    });
     return () => abort.abort();
   }, [session, startAt, endAt, excludeAppointmentId, attempt]);
   const loadMore = async () => {
     if (!session || !cursor || !startAt || !endAt) return;
     setStatus('loading');
     try {
-      const page = await fetchAppointmentConflicts({ ...session, startAt: new Date(startAt.replace(' ', 'T')).toISOString(), endAt: new Date(endAt.replace(' ', 'T')).toISOString(), excludeAppointmentId, cursor });
+      const accessToken = await tokenFor(session);
+      const page = await fetchAppointmentConflicts({ baseUrl: session.apiBaseUrl, accessToken, startAt: new Date(startAt.replace(' ', 'T')).toISOString(), endAt: new Date(endAt.replace(' ', 'T')).toISOString(), excludeAppointmentId, cursor });
       setItems(previous => [...previous, ...page.items]); setCursor(page.nextCursor); setStatus('ready');
     } catch { setStatus('error'); }
   };

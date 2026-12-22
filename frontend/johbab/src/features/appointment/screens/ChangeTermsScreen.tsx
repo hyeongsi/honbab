@@ -1,14 +1,25 @@
 import { useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { AppText, Button, Card, Input } from '../../../common/components';
 import { Subscreen } from '../../../common/components/Subscreen';
 import { semantic } from '../../../common/theme/tokens';
 import { isFutureMealPeriod } from '../../../common/utils/mealDateTime';
+import { useChatSession } from '../../chat/realtime/ChatSessionContext';
+import { LiveOfferChangeTerms } from './LiveOfferChangeTerms';
 
 type Fields = { startDate: string; startTime: string; endDate: string; endTime: string; food: string };
 const initial: Fields = { startDate: '', startTime: '', endDate: '', endTime: '', food: '' };
 
 export default function ChangeTermsScreen() {
+  const { source, appointmentId } = useLocalSearchParams<{ source?: string; appointmentId?: string }>();
+  const session = useChatSession();
+  if (source === 'offer') {
+    if (!session || !appointmentId || !/^[1-9]\d*$/.test(appointmentId)) return <Subscreen title="식사 조건 변경"><AppText>로그인과 약속 정보를 확인해 주세요.</AppText></Subscreen>;
+    return <LiveOfferChangeTerms key={`${session.accountId}:${session.apiBaseUrl}:${appointmentId}`} session={session} appointmentId={appointmentId}/>;
+  }
+  return <PreviewChangeTermsScreen/>;
+}
+function PreviewChangeTermsScreen() {
   const router = useRouter();
   const [fields, setFields] = useState(initial);
   const [review, setReview] = useState(false);
