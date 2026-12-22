@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
 import { chatSendStore } from './chatSendRegistry';
+import { offerChangeStore } from '../../appointment/api/offerChangeActions';
 
 /** Supplied by the future authenticated session, never by route params or public environment variables. */
 export type ChatSession = { accountId: string; apiBaseUrl: string; getAccessToken(): Promise<string | null> };
@@ -10,11 +11,11 @@ export function ChatSessionProvider({ value, children }: { value: ChatSession | 
   const previous = useRef<{ accountId?: string; baseUrl?: string }>({});
   const baseUrl = value?.apiBaseUrl;
   useEffect(() => {
-    if (previous.current.accountId && (previous.current.accountId !== accountId || previous.current.baseUrl !== baseUrl)) chatSendStore.clearAccount(previous.current.accountId);
+    if (previous.current.accountId && (previous.current.accountId !== accountId || previous.current.baseUrl !== baseUrl)) { chatSendStore.clearAccount(previous.current.accountId); offerChangeStore.clearAccount(previous.current.accountId); }
     previous.current = { accountId, baseUrl };
     const tracker = generation;
     const current = ++tracker.current;
-    return () => { queueMicrotask(() => { if (tracker.current === current && accountId) chatSendStore.clearAccount(accountId); }); };
+    return () => { queueMicrotask(() => { if (tracker.current === current && accountId) { chatSendStore.clearAccount(accountId); offerChangeStore.clearAccount(accountId); } }); };
   }, [accountId, baseUrl]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

@@ -3,8 +3,20 @@ import { AppText, Badge, Button, Card } from '../../../common/components';
 import { ConfirmDialog } from '../../../common/components/ConfirmDialog';
 import { Subscreen } from '../../../common/components/Subscreen';
 import { semantic } from '../../../common/theme/tokens';
+import { useLocalSearchParams } from 'expo-router';
+import { useChatSession } from '../../chat/realtime/ChatSessionContext';
+import { LiveOfferChangeResponse } from './LiveOfferChangeResponse';
 
 export default function ChangeResponseScreen() {
+  const { source, changeId } = useLocalSearchParams<{ source?: string; changeId?: string }>();
+  const session = useChatSession();
+  if (source === 'offer') {
+    if (!session || !changeId || !/^[1-9]\d*$/.test(changeId)) return <Subscreen title="변경 제안 확인"><AppText>로그인과 변경 제안 정보를 확인해 주세요.</AppText></Subscreen>;
+    return <LiveOfferChangeResponse key={`${session.accountId}:${session.apiBaseUrl}:${changeId}`} session={session} changeId={changeId}/>;
+  }
+  return <PreviewChangeResponseScreen/>;
+}
+function PreviewChangeResponseScreen() {
   const [reject, setReject] = useState(false);
   const [notice, setNotice] = useState('');
   const unavailable = () => setNotice('변경 응답 기능이 연결되지 않아 처리되지 않았습니다.');
