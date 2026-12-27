@@ -30,3 +30,8 @@ coverage/
 # 운영체제 임시 파일
 Thumbs.db
 .DS_Store
+
+# 로컬 DB 인증 정보와 Gradle 래퍼
+/src/main/resources/config/database*.properties
+!/src/main/resources/config/database*.example.properties
+!/src/main/resources/config/database*.sample.properties

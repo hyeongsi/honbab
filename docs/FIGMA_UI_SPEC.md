@@ -7,7 +7,7 @@
 
 2026-12-13 공통 React Native 컴포넌트가 추가되었다. 구현 범위와 Figma 동기화 전 제한은 [디자인 시스템 구현 현황](DESIGN_SYSTEM.md#react-native-공통-컴포넌트-구현-현황--2026-12-13)을 따른다. 아래 과거 작업 기록의 ‘구현 전’ 표현은 해당 기록 당시의 상태다.
 
-[Figma 파일 열기](https://www.figma.com/design/Q2dQuRbiXPRrdvweSE3T9c) · Figma MCP로 실제 파일을 만들고 편집했다. Starter 플랜의 3페이지 제한으로 `Foundations`, `Components`(도메인 컴포넌트 포함), `Screens & States`로 구성했다. [UI 분석](UI_DESIGN_ANALYSIS.md), [디자인 시스템](DESIGN_SYSTEM.md), [토큰 단일 기준](../frontend/johbab/src/common/theme/tokens.ts)을 따른다. 원본은 [참조 이미지](../design/references/ui-2026-12-12/original.png)다. 파일의 화면은 **상세 설계의 초기 구조 초안**으로, 아래 미완성 항목을 보완하기 전에는 최종 구현 승인본이 아니다. Figma의 글자·그림과 화면 문구는 샘플이며 신규 기능·정책 확정이 아니다.
+[Figma 파일 열기](https://www.figma.com/design/Q2dQuRbiXPRrdvweSE3T9c) · Figma MCP로 실제 파일을 만들고 편집했다. Starter 플랜의 3페이지 제한으로 `Foundations`, `Components`(도메인 컴포넌트 포함), `Screens & States`로 구성했다. [UI 분석](UI_DESIGN_ANALYSIS.md), [디자인 시스템](DESIGN_SYSTEM.md), [토큰 단일 기준](https://github.com/hyeongsi/honbab-frontend/blob/main/src/common/theme/tokens.ts)을 따른다. 원본은 [참조 이미지](../design/references/ui-2026-12-12/original.png)다. 파일의 화면은 **상세 설계의 초기 구조 초안**으로, 아래 미완성 항목을 보완하기 전에는 최종 구현 승인본이 아니다. Figma의 글자·그림과 화면 문구는 샘플이며 신규 기능·정책 확정이 아니다.
 
 STEP 03-1에서 기존 파일을 수정했다. 원본 `tokens.ts`의 187개 항목과 Figma의 이름·종류·값·alias를 비교했고 Figma의 32비트 부동소수 표현 오차 두 건을 제외한 불일치는 없었다(`0.45` → `0.449999988`, `0.08` → `0.079999998`). 동일 컬렉션 안에서 이름 중복은 없다. 같은 값이 여러 이름에 나타나는 것은 primitive → semantic → component의 역할별 alias 또는 서로 다른 책임의 값이므로 임의로 통합하지 않았다. 전체 제품 정책과 디자인은 계속 Draft다.
 
