@@ -1,5 +1,0 @@
-allprojects {
-    plugins.withId('java') {
-        sourceSets.test.java.srcDir(new File(System.getenv('HONBAB_OFFER_FRONTEND_DIR'), 'tests/backend-contract'))
-    }
-}

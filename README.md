@@ -1,4 +1,22 @@
-# 식사 동행 매칭 서비스
+# 식사 동행 백엔드
+
+Spring Boot·Java 백엔드 저장소다. 애플리케이션 코드는 루트 `src/`, Gradle 실행 파일은 루트 `gradlew`·`gradlew.bat`, 데이터베이스 마이그레이션은 `db/`에 있다. 프론트엔드는 별도의 [honbab-frontend 저장소](https://github.com/hyeongsi/honbab-frontend)에서 관리한다.
+
+## 백엔드 실행과 검증
+
+Java 21과 MySQL이 필요하다. 접속 정보는 `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` 환경 변수로 제공한다. 예를 들어 별도의 개발용 DB를 준비한 뒤 Windows에서 다음을 실행한다.
+
+```powershell
+.\gradlew.bat test
+.\gradlew.bat bootRun
+```
+
+테스트는 기본 H2 구성을 사용한다. 별도 MySQL·장애·외부 서비스 테스트의 환경 변수와 마이그레이션 주의사항은 [API 설계](docs/API_DESIGN.md)와 `db/flyway/`를 확인한다. 실사용 인증과 안전 게이트의 활성화 상태는 해당 문서를 기준으로 확인한다.
+
+`docs/`의 서비스 결정·API/DB 문서와 `design/`의 설계 자료는 두 저장소가 공유하는 기준으로 이 저장소에 유지한다. 아래는 이전부터 축적된 프로젝트 설계 이력으로, 각 항목의 작성 당시 구현 현황이다. 최신 코드의 완료 상태와 혼동하지 않는다.
+
+---
+# 프로젝트 설계 이력
 
 > GOV-001 · 버전 0.262.0 · Draft · 작성 2026-12-08 / 수정 2026-12-13
 > 작성: Codex · 담당/검토: 프로젝트 오너 · 목적: 서비스 정의와 현재 할 일을 한곳에서 확인
@@ -26,7 +44,7 @@
 
 [공통 디자인 시스템](docs/DESIGN_SYSTEM.md) — 공통 컴포넌트 규격과 단일 디자인 토큰의 Draft 기준이다. 흰색 버튼 글자 및 공통 스타일 보정안은 Figma 적용 전 제안으로 구분한다.
 
-공통 React Native 컴포넌트의 초기 구현은 `frontend/johbab/src/common/components`에 있다. 실제 화면 연결, Figma 동기화와 기기별 접근성·시각 검증은 남았다.
+공통 React Native 컴포넌트의 초기 구현은 [프론트 공통 컴포넌트](https://github.com/hyeongsi/honbab-frontend/tree/main/src/common/components)에 있다. 실제 화면 연결, Figma 동기화와 기기별 접근성·시각 검증은 남았다.
 
 [Figma UI 설계와 구현 매핑](docs/FIGMA_UI_SPEC.md) — 실제 Figma 초안, 화면 링크, 상세 규격과 미완료 항목을 정리한다.
 
@@ -586,7 +604,7 @@ flowchart TD
 - **[AI 공통 작업 규칙](docs/AI_WORK_RULES.md):** 작업 범위·문서 관리·품질·안전·보고의 상세 원칙을 관리한다.
 - **[커밋 작성 규칙](docs/COMMIT_CONVENTION.md):** 커밋 형식·한국어 작성 원칙·템플릿과 검사 설정을 확인한다.
 - **[브랜치 작업 규칙](docs/BRANCH_WORKFLOW.md):** main/develop 기본 흐름·접두사·긴급 및 소규모 직접 처리 예외와 작업 절차를 확인한다.
-- **[프론트엔드 개발 안내](frontend/johbab/README.md):** 앱 실행 방법, 현재 폴더 구조와 코드 배치 기준을 확인한다.
+- **[프론트엔드 개발 안내](https://github.com/hyeongsi/honbab-frontend#readme):** 앱 실행 방법, 현재 폴더 구조와 코드 배치 기준을 확인한다.
 
 미래 단계의 문서·빈 폴더·템플릿을 미리 만들지 않는다. 실제 조사·명세·검증 결과가 생기고 현재 문서에 담기 어려울 때 필요한 문서만 추가한다.
 

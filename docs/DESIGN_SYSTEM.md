@@ -9,13 +9,13 @@
 
 ### React Native 공통 컴포넌트 구현 현황 — 2026-12-13
 
-오너의 공통 스타일·컴포넌트 구현 요청에 따라 [공통 컴포넌트](../frontend/johbab/src/common/components/index.tsx)에 `AppText`, `Button`, `Card`, `Chip`, `Tabs`/`Tab`, `Badge`, `Avatar`, `Input`, `Toggle`, `ScreenHeader`, `BottomNavigation`을 추가했다. 기능 화면에는 아직 연결하지 않았다. `Card`의 기본 흰색과 `warm` 배경을 선택할 수 있다. `Button`의 primary는 `#EB6638` 배경과 흰색 20/28·700을 사용하며, 버튼 전용 토큰을 적용했다. 기존 공통 `onPrimary`는 칩 등 다른 용도에 영향을 주지 않도록 유지한다. 선택 Chip은 작은 흰색 글자의 대비를 위해 기존 `#C83D12`를 사용한다. 이 구현은 UI-REFINEMENT-01-A 제안의 첫 코드 적용이며 Figma에 동기화하거나 최종 시각 검증을 한 것은 아니다.
+오너의 공통 스타일·컴포넌트 구현 요청에 따라 [공통 컴포넌트](https://github.com/hyeongsi/honbab-frontend/blob/main/src/common/components/index.tsx)에 `AppText`, `Button`, `Card`, `Chip`, `Tabs`/`Tab`, `Badge`, `Avatar`, `Input`, `Toggle`, `ScreenHeader`, `BottomNavigation`을 추가했다. 기능 화면에는 아직 연결하지 않았다. `Card`의 기본 흰색과 `warm` 배경을 선택할 수 있다. `Button`의 primary는 `#EB6638` 배경과 흰색 20/28·700을 사용하며, 버튼 전용 토큰을 적용했다. 기존 공통 `onPrimary`는 칩 등 다른 용도에 영향을 주지 않도록 유지한다. 선택 Chip은 작은 흰색 글자의 대비를 위해 기존 `#C83D12`를 사용한다. 이 구현은 UI-REFINEMENT-01-A 제안의 첫 코드 적용이며 Figma에 동기화하거나 최종 시각 검증을 한 것은 아니다.
 
 `BottomNavigation`은 DEC-040 순서와 선택 상태를 표시하고 아이콘 렌더러 및 이동 콜백을 호출자에게 받는다. 아이콘 패키지를 설치하거나 라우팅을 연결하지 않았다. 하단 안전 영역은 상위 레이아웃이 처리한다. `Input`의 오류 전달·`Avatar`의 이미지 실패 대체·버튼 로딩/비활성 상태는 제공하지만, VoiceOver/TalkBack, 웹 키보드 포커스, 글꼴 확대와 실제 기기 시각 검수는 남았다. 공통 UI 외 도메인 컴포넌트 및 화면 구현, 데이터·비즈니스 정책은 이번 구현 범위가 아니다.
 
 [UI 분석](UI_DESIGN_ANALYSIS.md)과 [원본 이미지](../design/references/ui-2026-12-12/original.png)를 바탕으로 한 **구현용 제안**이다. 이미지에서 확인한 것은 주황 강조, 흰 바탕, 연한 주황 카드, 어두운 제목, 둥근 카드·버튼, 선형 아이콘, 하단 메뉴의 시각적 방향이다. 픽셀 이미지로 실제 폰트·dp·HEX·효과·상태는 확인할 수 없다. 아래 모든 수치와 명명은 표준화 제안이며 이미지에서 측정한 확정값이 아니다. 제품 기능·정책 승인이나 접근성 인증을 뜻하지 않는다.
 
-단일 기계 판독 기준은 [tokens.ts](../frontend/johbab/src/common/theme/tokens.ts)다. 문서의 표는 사용 규칙과 주요 값 설명이며 충돌 시 파일을 수정하고 문서·Figma를 함께 갱신한다. `primitive`는 원시 값, `semantic`은 용도별 별칭, `component`는 컴포넌트별 규격이다. 화면에서 색상을 직접 적지 않고 component → semantic → primitive 순서로 사용한다. 필요한 토큰이 없을 때만 책임과 사용처를 검토해 기준 파일에 추가한다. 토큰은 라이트 테마 초안이며 다크 모드는 미정이다.
+단일 기계 판독 기준은 [tokens.ts](https://github.com/hyeongsi/honbab-frontend/blob/main/src/common/theme/tokens.ts)다. 문서의 표는 사용 규칙과 주요 값 설명이며 충돌 시 파일을 수정하고 문서·Figma를 함께 갱신한다. `primitive`는 원시 값, `semantic`은 용도별 별칭, `component`는 컴포넌트별 규격이다. 화면에서 색상을 직접 적지 않고 component → semantic → primitive 순서로 사용한다. 필요한 토큰이 없을 때만 책임과 사용처를 검토해 기준 파일에 추가한다. 토큰은 라이트 테마 초안이며 다크 모드는 미정이다.
 
 현재 앱은 Expo 58·React Native 0.88·TypeScript와 `StyleSheet.create`를 사용하며 별도 UI·CSS 라이브러리는 없다. 신규 의존성 없이 `src/common/theme/tokens.ts`를 import한다. 다음은 사용법 예시이며 화면 구현은 아니다.
 

@@ -9,7 +9,7 @@
 
 - [원본 이미지](../design/references/ui-2026-12-12/original.png) (1752×897): 전달받은 PNG 그대로. 왼쪽부터 매칭·모집·홈·채팅·마이. 아래 참조는 각각 바깥 기기 프레임을 포함해 무손실로 잘랐으며 크기는 모바일 dp가 아니다.
 - [매칭](../design/references/ui-2026-12-12/matching.png) · [모집](../design/references/ui-2026-12-12/recruitment.png) · [홈](../design/references/ui-2026-12-12/home.png) · [채팅](../design/references/ui-2026-12-12/chat.png) · [마이](../design/references/ui-2026-12-12/my.png)
-- 기준: [프로젝트 정의·화면 목표와 상태](../README.md), [결정 기록](DECISIONS.md), [화면 초안 UX-WF-001 0.40.0](../design/core-flow.html), [가상 프로토타입 UX-PR-001 0.4.0](../design/prototype.html), [프론트엔드 구조 안내](../frontend/johbab/README.md). HTML은 가상 예시이며 실제 서비스가 아니다.
+- 기준: [프로젝트 정의·화면 목표와 상태](../README.md), [결정 기록](DECISIONS.md), [화면 초안 UX-WF-001 0.40.0](../design/core-flow.html), [가상 프로토타입 UX-PR-001 0.4.0](../design/prototype.html), [프론트엔드 구조 안내](https://github.com/hyeongsi/honbab-frontend/blob/main/README.md). HTML은 가상 예시이며 실제 서비스가 아니다.
 - 분류: **확정**은 기존 오너 결정, **위임 추천안**은 기존 기록의 상태, **시각 제안**은 이미지에서 도출한 초안, **미결정**은 추가 논의 대상이다. 새 정책을 확정하지 않는다.
 
 후속 결과: [공통 디자인 시스템과 토큰](DESIGN_SYSTEM.md)에서 이 분석을 바탕으로 구현용 규격을 제안한다.
