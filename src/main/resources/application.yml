@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: johbab
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+logging:
+  level:
+    root: INFO
+    org.hibernate.SQL: warn
+    org.hibernate.orm.jdbc.bind: off

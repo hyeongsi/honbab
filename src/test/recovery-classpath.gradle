@@ -1,0 +1,7 @@
+allprojects {
+    plugins.withId('java') {
+        tasks.named('test') {
+            systemProperty 'honbab.recovery.test.classpath', sourceSets.test.runtimeClasspath.asPath
+        }
+    }
+}

@@ -1,0 +1,4 @@
+ALTER TABLE `TB_APM_MEMBER`
+ ADD COLUMN `LEFT_MEAL_END_DTM` DATETIME(6) NULL COMMENT '참여 취소 당시 식사 종료 시각',
+ ADD COLUMN `LEFT_FOOD_NM` VARCHAR(200) NULL COMMENT '참여 취소 당시 음식';
+-- 기존 취소 건의 식사 조건은 추정하지 않으며 NULL로 유지한다.
