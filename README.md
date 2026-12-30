@@ -2,6 +2,8 @@
 
 Spring Boot·Java 백엔드 저장소다. 애플리케이션 코드는 루트 `src/`, Gradle 실행 파일은 루트 `gradlew`·`gradlew.bat`, 데이터베이스 마이그레이션은 `db/`에 있다. 프론트엔드는 별도의 [honbab-frontend 저장소](https://github.com/hyeongsi/honbab-frontend)에서 관리한다.
 
+Windows 독립 톰캣의 개발 배포 구성과 사전 점검은 [Windows 톰캣 배포 안내](docs/WINDOWS_TOMCAT_DEPLOY.md)를 참고한다. 작업 브랜치의 구성은 develop에 반영하고 서버를 설정하기 전까지 자동으로 동작하지 않는다.
+
 ## 백엔드 실행과 검증
 
 Java 21과 MySQL이 필요하다. 접속 정보는 `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` 환경 변수로 제공한다. 예를 들어 별도의 개발용 DB를 준비한 뒤 Windows에서 다음을 실행한다.
