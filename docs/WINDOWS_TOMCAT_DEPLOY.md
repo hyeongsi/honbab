@@ -21,6 +21,7 @@
 ## GitHub 설정
 
 1. 두 작업 브랜치를 검토하고 각각 원격 develop에 반영한다. 백엔드 Actions 탭에서 `Build backend WAR`가 실행 가능한지 확인한다.
+   GitHub의 `workflow_dispatch`는 동일 경로 `.github/workflows/build-war.yml`이 백엔드 기본 브랜치에도 존재해야 동작한다. 기본 브랜치가 main이고 해당 파일이 없다면 프론트에서 호출되지 않는다. main에 대한 별도 승인·검토 후 등록하며, 단순히 develop에 파일이 있는 것만으로 해결되지 않는다. [GitHub 이벤트 조건](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch)
 2. 프론트 저장소 Settings → Secrets and variables → Actions에 `BACKEND_WORKFLOW_TOKEN`을 등록한다. 별도의 GitHub 자격 증명에는 **백엔드 저장소의 Actions write와 Contents read만** 허용하고, 만료·회수 계획을 둔다. 개인 액세스 토큰의 소유자는 해당 워크플로 실행 권한도 있어야 한다. 값은 코드·로그·채팅에 넣지 않는다.
 3. 양쪽 develop 직접 푸시 및 워크플로 변경 권한을 신뢰하는 사용자로 제한하고 보호 규칙과 2단계 인증을 사용한다. develop 코드와 워크플로는 서버에서 실행될 WAR를 만드는 신뢰 경계다. `pull_request` 빌드 결과는 서버가 가져오지 않는다.
 4. 백엔드 develop 변경 시 통합 빌드가 실행되는지, 프론트 develop 변경 시 프론트 검사가 끝난 뒤 백엔드 통합 빌드가 호출되는지 Actions에서 확인한다. 프론트가 다시 변경되어 SHA가 오래된 빌드는 실패하도록 되어 있다. GitHub 정책·토큰 권한에 따라 dispatch가 실패하면 프론트 workflow가 실패하며 이를 확인해 재실행해야 한다.
