@@ -48,6 +48,7 @@ function global:curl.exe {
 }
 function global:Start-Sleep { param($Seconds) [System.Threading.Thread]::Sleep(10) }
 
+Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $fixture = Join-Path $global:testBase 'fixture.war'
 $zip = [System.IO.Compression.ZipFile]::Open($fixture, [System.IO.Compression.ZipArchiveMode]::Create)

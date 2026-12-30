@@ -108,6 +108,7 @@ try {
         if ($LASTEXITCODE -ne 0) { continue }
         $wars = @(Get-ChildItem -LiteralPath $download -Filter '*.war' -File)
         if ($wars.Count -ne 1) { continue }
+        Add-Type -AssemblyName System.IO.Compression
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         $zip = [System.IO.Compression.ZipFile]::OpenRead($wars[0].FullName)
         try {
