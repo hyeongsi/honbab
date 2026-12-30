@@ -1,5 +1,6 @@
 plugins {
     id 'java'
+    id 'war'
     id 'org.springframework.boot' version '4.2.0'
     id 'io.spring.dependency-management' version '1.1.7'
 }
@@ -24,6 +25,7 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    providedRuntime 'org.springframework.boot:spring-boot-starter-tomcat-runtime'
     implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
     implementation 'org.springframework.boot:spring-boot-starter-websocket'
     implementation 'org.springframework.boot:spring-boot-starter-mail'
@@ -47,3 +49,11 @@ tasks.named('test') {
 
 // 로컬 DB 비밀 설정이 애플리케이션 리소스와 배포 JAR에 섞이지 않도록 한다.
 sourceSets.main.resources.exclude 'config/database*.properties'
+
+// Expo 웹 빌드는 별도 저장소에서 생성한다. 명시적으로 지정한 경우에만 WAR에 포함한다.
+def webDist = providers.gradleProperty('webDist')
+tasks.named('processResources') {
+    if (webDist.isPresent()) {
+        from(webDist.get()) { into 'static' }
+    }
+}
