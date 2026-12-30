@@ -15,6 +15,13 @@ import org.springframework.core.annotation.Order;
 @Configuration
 public class ApiSecurityConfiguration {
     @Bean
+    @Order(0)
+    SecurityFilterChain webSecurity(HttpSecurity http) throws Exception {
+        http.securityMatcher(sihyeong.johbab.web.WebRoutes::isPublicRequest)
+            .authorizeHttpRequests(auth -> auth.anyRequest().permitAll());
+        return http.build();
+    }
+    @Bean
     @Order(1)
     SecurityFilterChain registrationSecurity(HttpSecurity http, SecurityAuthenticationEntryPoint authenticationEntryPoint,
             @Value("${app.auth.issuer-uri:}") String issuer,
