@@ -1,0 +1,75 @@
+name: Build backend WAR
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      frontend_sha:
+        description: Frontend develop commit SHA
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-script-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Test deployment and rollback with isolated mocks
+        shell: powershell
+        run: .\scripts\test-deploy-windows.ps1 -TestRoot (Join-Path $env:RUNNER_TEMP ('honbab-' + $env:GITHUB_RUN_ID + '-' + $env:GITHUB_RUN_ATTEMPT))
+  build:
+    needs: deploy-script-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check out frontend develop
+        uses: actions/checkout@v4
+        with:
+          repository: hyeongsi/honbab-frontend
+          ref: ${{ inputs.frontend_sha || 'develop' }}
+          path: frontend-source
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend-source/package-lock.json
+      - name: Build frontend
+        working-directory: frontend-source
+        env:
+          BACKEND_SHA: ${{ github.sha }}
+          BUILD_RUN: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          frontend_sha=$(git rev-parse HEAD)
+          latest_sha=$(git ls-remote origin refs/heads/develop | cut -f1)
+          test "$frontend_sha" = "$latest_sha" || { echo 'Frontend develop advanced; discard this build'; exit 1; }
+          npm ci
+          npm run lint
+          npx tsc --noEmit
+          npx expo export --platform web
+          printf '{"backend":"%s","frontend":"%s","run":"%s"}\n' "$BACKEND_SHA" "$frontend_sha" "$BUILD_RUN" > dist/deployment-build.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Test and build WAR
+        run: bash gradlew --no-daemon test bootWar -PwebDist=frontend-source/dist
+      - name: Upload WAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-war
+          path: build/libs/*.war
+          if-no-files-found: error
+          retention-days: 7
